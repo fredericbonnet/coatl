@@ -1,15 +1,26 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.19)
 
 project(coatl LANGUAGES C)
 
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 
-include(${CMAKE_BINARY_DIR}/conan_paths.cmake)
-LIST(APPEND CMAKE_MODULE_PATH ${CMAKE_INSTALL_PREFIX}/cmake ${CMAKE_CURRENT_LIST_DIR}/../lib)
-
-find_package(colibri REQUIRED)
-find_package(mpir 3.0.0 REQUIRED)
+# PicoTest
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../picotest")
 find_package(PicoTest)
+
+# Colibri
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../colibri colibri_build)
+
+# MPIR
+include(FetchContent)
+FetchContent_Populate(
+	mpir
+	# GIT_REPOSITORY https://github.com/wbhart/mpir.git
+	# GIT_TAG mpir-3.0.0
+	GIT_REPOSITORY https://github.com/LibRapid/MPIR.git
+	GIT_TAG master
+)
+add_subdirectory(${mpir_SOURCE_DIR} mpir_build)
 
 # CoATL library
 add_library(coatl)
@@ -44,16 +55,17 @@ target_link_libraries(coatl
 	PUBLIC
 		colibri
 	PRIVATE
-		mpir::mpir
+		# mpir::mpir
+		mpir
 )
 
 install(TARGETS coatl EXPORT coatl-config)
 install(DIRECTORY include/ DESTINATION include/coatl)
 install(EXPORT coatl-config DESTINATION cmake)
-if (WIN32)
-	# Copy binary dependencies as well
-	install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin/mpir/ DESTINATION bin)
-endif()
+# if (WIN32)
+# 	# Copy binary dependencies as well
+# 	install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin/mpir/ DESTINATION bin)
+# endif()
 
 
 enable_testing()
@@ -64,15 +76,15 @@ if (WIN32)
 			${CMAKE_COMMAND} -E copy_if_different
 			$<TARGET_FILE:colibri>
 			$<TARGET_FILE_DIR:coatl>
-		COMMAND 
-			${CMAKE_COMMAND} -E copy_directory
-			${CMAKE_CURRENT_BINARY_DIR}/bin/mpir
-			$<TARGET_FILE_DIR:coatl>
+		# COMMAND 
+		# 	${CMAKE_COMMAND} -E copy_directory
+		# 	${CMAKE_CURRENT_BINARY_DIR}/bin/mpir
+		# 	$<TARGET_FILE_DIR:coatl>
 	)
 endif()
 
 # CoATL unit tests
-if (PicoTest_FOUND)
+if (TARGET PicoTest::PicoTest)
 	# TDD tests
 	add_executable(tdd_coatl)
 	target_sources(tdd_coatl
@@ -91,7 +103,7 @@ if (PicoTest_FOUND)
 		PRIVATE
 			colibri
 			coatl
-			PicoTest
+			PicoTest::PicoTest
 	)
 	install(TARGETS tdd_coatl EXPORT tdd_coatl
 		RUNTIME DESTINATION bin/${CMAKE_BUILD_TYPE}
@@ -111,13 +123,18 @@ if (PicoTest_FOUND)
 		PRIVATE
 			colibri
 			coatl
-			PicoTest
+			PicoTest::PicoTest
 	)
 	install(TARGETS test_coatl EXPORT test_coatl
 		RUNTIME DESTINATION bin/${CMAKE_BUILD_TYPE}
 	)
 
+	picotest_discover_tests(tdd_coatl
+		TEST_PREFIX "tdd_coatl/"
+		TEST_LIST_OPTION "-l"
+	)
 	picotest_discover_tests(test_coatl
+		TEST_PREFIX "test_coatl/"
 		TEST_LIST_OPTION "-l"
 	)
 endif()
