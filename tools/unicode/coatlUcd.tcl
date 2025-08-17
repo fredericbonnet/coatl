@@ -636,14 +636,14 @@ close $out
 #
 ###############################################################################
 
-source coatlUcd_regc_locale.tcl
+source coatlUcd_regc_ucd.tcl
 
-set f [open regc_locale.tmpl.c]
+set f [open regc_ucd.tmpl.c]
 
 unset -nocomplain templates; array set templates [read $f]
 close $f
 
-set out [open [file join $outroot regc_locale.c] w]
+set out [open [file join $outroot regc_ucd.c] w]
 fconfigure $out -buffering line
 
 puts $out [subst -nobackslashes -nocommands $templates(header)]
