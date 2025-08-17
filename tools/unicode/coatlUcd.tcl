@@ -3,9 +3,7 @@ source coatlUcd_propertyTypes.tcl
 set doParse 0; # True for parsing UCD, false for reading pre-parsed result
 set doSave 1; # True for saving UCD parsing result
 
-set srcroot "../../src"
-set includeroot "../../include"
-set reroot "../../src/re"
+set outroot "../../miniucd"
 set version "13.0.0"
 set ucdroot "./ucd$version" 
 set ucdxmlroot "./ucdxml$version" 
@@ -21,7 +19,7 @@ set f [open coatlUcdProperties.tmpl.h]
 unset -nocomplain templates; array set templates [read $f]
 close $f
 
-set out [open [file join $includeroot coatlUcdProperties.h] w]
+set out [open [file join $outroot coatlUcdProperties.h] w]
 fconfigure $out -buffering line
 
 puts $out [subst -nobackslashes -nocommands $templates(header)]
@@ -188,7 +186,7 @@ set f [open coatlUcd.tmpl.h]
 unset -nocomplain templates; array set templates [read $f]
 close $f
 
-set out [open [file join $includeroot coatlUcd.h] w]
+set out [open [file join $outroot coatlUcd.h] w]
 fconfigure $out -buffering line
 
 puts $out [subst -nobackslashes -nocommands $templates(header)]
@@ -260,7 +258,7 @@ set f [open coatlUcd.tmpl.c]
 unset -nocomplain templates; array set templates [read $f]
 close $f
 
-set out [open [file join $srcroot coatlUcd.c] w]
+set out [open [file join $outroot coatlUcd.c] w]
 fconfigure $out -buffering line
 
 puts $out [subst -nobackslashes -nocommands $templates(header)]
@@ -645,7 +643,7 @@ set f [open regc_locale.tmpl.c]
 unset -nocomplain templates; array set templates [read $f]
 close $f
 
-set out [open [file join $reroot regc_locale.c] w]
+set out [open [file join $outroot regc_locale.c] w]
 fconfigure $out -buffering line
 
 puts $out [subst -nobackslashes -nocommands $templates(header)]
@@ -776,5 +774,6 @@ puts $out [subst -nobackslashes -nocommands $templates(footer)]
 
 close $out
 
+puts "Done generating files"
 
 exit

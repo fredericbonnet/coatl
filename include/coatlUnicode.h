@@ -7,8 +7,8 @@
 #ifndef _COATL_UNICODE
 #define _COATL_UNICODE
 
-#include "coatlUcdProperties.h"
-#include "coatlUcd.h"
+#include "../miniucd/coatlUcdProperties.h"
+#include "../miniucd/coatlUcd.h"
 
 /*
 ===========================================================================*//*!
