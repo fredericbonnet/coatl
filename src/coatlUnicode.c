@@ -11,6 +11,8 @@
 
 #include <limits.h>
 
+#define MINIUCD_IMPLEMENTATION
+#include "../miniucd/miniucd.h"
 
 /*
 ===========================================================================*//*!

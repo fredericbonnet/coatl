@@ -40,7 +40,6 @@ target_include_directories(coatl
 target_sources(coatl
 	PRIVATE
 		src/coatl.c
-		src/coatlUcd.c
 		src/coatlUnicode.c
 		src/coatlRegexp.c
 		src/re/regcomp.c
