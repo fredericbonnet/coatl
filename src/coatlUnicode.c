@@ -25,6 +25,65 @@
  ******************************************************************************/
 
 /**
+ * Check whether the character is lowercase.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return Whether the character is lowercase.
+ *
+ * @see Coatl_CharIsUppercase
+ * @see Coatl_CharIsTitlecase
+ * @see Coatl_CharIsCased
+ * @see Coatl_CharToLowercase
+ * @see Coatl_GetUcdProperty_Lowercase
+ */
+int
+Coatl_CharIsLowercase(
+    Col_Char c) /*!< The character to check. */
+{
+    return Coatl_GetUcdProperty_Lowercase(c);
+}
+
+/**
+ * Check whether the character is uppercase.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return Whether the character is uppercase.
+ *
+ * @see Coatl_CharIsLowercase
+ * @see Coatl_CharIsTitlecase
+ * @see Coatl_CharIsCased
+ * @see Coatl_CharToUppercase
+ * @see Coatl_GetUcdProperty_Uppercase
+ */
+int
+Coatl_CharIsUppercase(
+    Col_Char c) /*!< The character to check. */
+{
+    return Coatl_GetUcdProperty_Uppercase(c);
+}
+
+/**
+ * Check whether the character is cased.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return Whether the character is cased.
+ *
+ * @see Coatl_CharIsLowercase
+ * @see Coatl_CharIsUppercase
+ * @see Coatl_CharIsTitlecase
+ * @see Coatl_GetUcdProperty_Cased
+ */
+int
+Coatl_CharIsCased(
+    Col_Char c) /*!< The character to check. */
+{
+    return Coatl_GetUcdProperty_Cased(c);
+}
+
+/**
  * Check whether the character is titlecase.
  *
  * Uses the Unicode Character Database (UCD).
@@ -247,6 +306,80 @@ TransformRope(
 }
 
 /** @endcond @endprivate */
+
+/**
+ * Return the simple lowercase mapping of the given character.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return The mapped character.
+ *
+ * @see Coatl_CharToUppercase
+ * @see Coatl_CharToTitlecase
+ * @see Coatl_CharIsLowercase
+ * @see Coatl_GetUcdProperty_Simple_Lowercase_Mapping
+ */
+Col_Char
+Coatl_CharToLowercase(
+    Col_Char c) /*!< The character to map. */
+{
+    return Coatl_GetUcdProperty_Simple_Lowercase_Mapping(c);
+}
+
+/**
+ * Return the simple uppercase mapping of the given character.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return The mapped character.
+ *
+ * @see Coatl_CharToLowercase
+ * @see Coatl_CharToTitlecase
+ * @see Coatl_CharIsUppercase
+ * @see Coatl_GetUcdProperty_Simple_Uppercase_Mapping
+ */
+Col_Char
+Coatl_CharToUppercase(
+    Col_Char c) /*!< The character to map. */
+{
+    return Coatl_GetUcdProperty_Simple_Uppercase_Mapping(c);
+}
+
+/**
+ * Return the simple titlecase mapping of the given character.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return The mapped character.
+ *
+ * @see Coatl_CharToLowercase
+ * @see Coatl_CharToUppercase
+ * @see Coatl_CharIsTitlecase
+ * @see Coatl_GetUcdProperty_Simple_Titlecase_Mapping
+ */
+Col_Char
+Coatl_CharToTitlecase(
+    Col_Char c) /*!< The character to map. */
+{
+    return Coatl_GetUcdProperty_Simple_Titlecase_Mapping(c);
+}
+
+
+/**
+ * Return the simple case folding of the given character.
+ *
+ * Uses the Unicode Character Database (UCD).
+ *
+ * @return The mapped character.
+ *
+ * @see Coatl_GetUcdProperty_Simple_Case_Folding
+ */
+Col_Char
+Coatl_CharToCaseFolded(
+    Col_Char c) /*!< The character to map. */
+{
+    return Coatl_GetUcdProperty_Simple_Case_Folding(c);
+}
 
 /**
  * Transform the rope to lowercase.

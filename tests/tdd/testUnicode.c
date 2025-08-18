@@ -2,7 +2,6 @@
 #include <coatl.h>
 #include <picotest.h>
 #include <stdarg.h>
-
 /*
  * Unicode
  */
@@ -14,6 +13,11 @@ PICOTEST_SUITE(testUnicode, testUnicodeCharacterDatabase,
                testCaseMappingAndFolding);
 
 /* Unicode Character Database */
+#define MINIUCD_IMPLEMENTATION
+#undef EXTERN
+#define EXTERN static
+#include "../miniucd/miniucd.h"
+
 PICOTEST_SUITE(testUnicodeCharacterDatabase, testUcdNumericProperties,
                testUcdStringProperties, testUcdMiscellaneousProperties,
                testUcdCatalogProperties, testUcdEnumeratedProperties,
@@ -114,7 +118,7 @@ PICOTEST_CASE(testUcdPropertyDm, colibriFixture) {
     checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 'A');
     checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 'b');
     checkMcpPropertySingle(Coatl_GetUcdProperty_Dm, 0xB5, 0x03BC); /* µ -> μ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Dm, 0x2460, '1'); /* ① -> 1 */
+    checkMcpPropertySingle(Coatl_GetUcdProperty_Dm, 0x2460, '1');  /* ① -> 1 */
     checkMcpPropertyMultiple(Coatl_GetUcdProperty_Dm, 0xFB03,
                              L"ffi");                          /* ﬃ -> ffi */
     checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 0x0533); /* Գ */

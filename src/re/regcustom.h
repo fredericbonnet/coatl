@@ -31,6 +31,7 @@
  */
 
 #include "regex.h"
+#include "../../miniucd/miniucd.h"
 
 /*
  * Overrides for regguts.h definitions, if any.
