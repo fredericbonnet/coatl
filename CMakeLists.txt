@@ -9,7 +9,8 @@ list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../picotest")
 find_package(PicoTest)
 
 # Colibri
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../colibri colibri_build)
+set(BUILD_TESTING OFF CACHE BOOL "Disable tests in dependencies" FORCE)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../colibri colibri_build EXCLUDE_FROM_ALL)
 
 # MPIR
 include(FetchContent)
