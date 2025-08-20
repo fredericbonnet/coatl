@@ -1,13 +1,14 @@
-source coatlUcd_propertyTypes.tcl
-
-set doParse 0; # True for parsing UCD, false for reading pre-parsed result
-set doSave 1; # True for saving UCD parsing result
-
 set outroot ".."
 set version "13.0.0"
 set ucdroot "./ucd$version" 
-set ucdxmlroot "./ucdxml$version" 
 set datafile "./coatlUcd$version.data"
+
+# Load pre-converted property types.
+source coatlUcd_propertyTypes.tcl
+
+# Load pre-parsed UCD property values
+source $datafile
+
 
 ###############################################################################
 #
@@ -265,118 +266,6 @@ puts $out [subst -nobackslashes -nocommands $templates(header)]
 
 puts $out [subst -nobackslashes -nocommands $templates(ucdCompiledDataGroupBegin)]
 
-if {$doParse} {
-    puts "Parsing..."
-    puts -nonewline "  Parsing XML..."; flush stdout
-    # Parse the grouped XML database as it is much faster & less memory intensive 
-    # than the flat version.
-    package require tdom
-    set f [open ${ucdxmlroot}/ucd.all.grouped.xml]
-    dom parse -channel $f ucd
-    close $f
-    puts " Done"
-    $ucd selectNodesNamespaces {ucd "http://www.unicode.org/ns/2003/ucd/1.0"}
-
-
-    puts "Building data..."
-    array set propertyValues {}
-    array set lastValue {}
-    set lastCp 0
-    # Iterate over groups then over their child nodes.
-    set groups [$ucd selectNodes {//ucd:group}]
-    set nbgroups [llength $groups]
-    set igroup 0
-    foreach group $groups {
-        puts "  Group [incr igroup]/$nbgroups"
-
-        # Get group property values.
-        set groupAttributes [dict create]
-        foreach property [$group attributes] {
-            if {[dict exists $properties $property] && [dict get $properties $property type] ni {deprecated name}} {
-                dict set groupAttributes $property [$group @$property]
-            }
-        }
-
-        foreach child [$group childNodes] {
-            # Get property values by merging child & group properties.
-            set attributes $groupAttributes
-            foreach property [$child attributes] {
-                if {[dict exists $properties $property] && [dict get $properties $property type] ni {deprecated name}} {
-                    dict set attributes $property [$child @$property]
-                }
-            }
-            
-            # Build value ranges.
-            dict for {property value} $attributes {
-                # Get first codepoint in range.
-                if {[$child hasAttribute cp]} {
-                    set cp 0x[$child @cp]
-                    set lastCp $cp
-                } else {
-                    set cp 0x[$child @first-cp]
-                    set lastCp 0x[$child @last-cp]
-                }
-
-                # Type-specific value handling.
-                switch [dict get $properties $property type] {
-                    cp {
-                        # Single-codepoint property.
-                        if {$value eq "" || $value eq "#"} {
-                            # Empty or hash map to zero.
-                            set value 0
-                        } else {
-                            # Use offset.
-                            set value 0x$value
-                            incr value -$cp
-                        }
-                    }
-                    mcp {
-                        # Multiple-codepoint property.
-                        if {$value eq "" || $value eq "#"} {
-                            # Empty or hash map to zero.
-                            set value 0
-                        } elseif {[llength $value] == 1} {
-                            # Use offset.
-                            set value 0x[lindex $value 0]
-                            incr value -$cp
-                        } else {
-                            # Use list of codepoints.
-                            set lv [list]
-                            foreach v $value {
-                                lappend lv 0x$v
-                            }
-                            set value $lv
-                        }
-                    }
-                }
-                
-                # If value changed, this marks the beginning of a new range.
-                # Assume the XML database always use the abbreviated name, i.e. the 
-                # second field in the PropertyValueAliases.txt file, so that we can
-                # safely compare values.
-                if {![info exists lastValue($property)] || $lastValue($property) ne $value} {
-                    lappend propertyValues($property) $cp $value
-                    set lastValue($property) $value
-                }
-            }
-        }
-    }
-    if {$doSave} {
-        puts -nonewline "Saving data..."; flush stdout
-        set data [open $datafile w]
-        puts $data "array set propertyValues {"
-        foreach {key value} [array get propertyValues] {
-            puts $data "\t${key} [list $value]"
-        }	
-        puts $data "}"
-        puts $data "set lastCp $lastCp"
-        close $data
-        puts " Done"
-    }
-    puts "Done parsing"
-} else {
-    source $datafile
-}
 
 # At this point we have per-property ranges of values, now output C file.
 # For each property we output two C arrays:
