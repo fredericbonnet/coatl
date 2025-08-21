@@ -581,7 +581,7 @@ static const chr ranges_ascii[] = {
  * @see ranges_blank
  */
 static const chr chars_blank[] = {
-    0x0020, 0x00A0, 0x1680, 0x202F, 0x205F, 0x3000, 0x0009, 
+    0x0009, 0x0020, 0x00A0, 0x1680, 0x202F, 0x205F, 0x3000, 
 };
 
 /**
@@ -2262,5 +2262,4 @@ GetCvec_xdigit(
 #endif
     return cv;
 }
-
 

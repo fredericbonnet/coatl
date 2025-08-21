@@ -150,14 +150,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Case_Folding**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**cf**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_CF
  * @see Coatl_GetUcdProperty_Cf
  * @see COATL_UCD_CASE_FOLDING
  */
-#define Coatl_GetUcdProperty_Case_Folding(c) \
-    Coatl_GetUcdProperty_Cf(c)
+#define Coatl_GetUcdProperty_Case_Folding(c, lengthPtr) \
+    Coatl_GetUcdProperty_Cf((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Decomposition_Mapping**' for given codepoint.
@@ -165,14 +169,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Decomposition_Mapping**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**dm**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_DM
  * @see Coatl_GetUcdProperty_Dm
  * @see COATL_UCD_DECOMPOSITION_MAPPING
  */
-#define Coatl_GetUcdProperty_Decomposition_Mapping(c) \
-    Coatl_GetUcdProperty_Dm(c)
+#define Coatl_GetUcdProperty_Decomposition_Mapping(c, lengthPtr) \
+    Coatl_GetUcdProperty_Dm((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Lowercase_Mapping**' for given codepoint.
@@ -180,14 +188,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Lowercase_Mapping**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**lc**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_LC
  * @see Coatl_GetUcdProperty_Lc
  * @see COATL_UCD_LOWERCASE_MAPPING
  */
-#define Coatl_GetUcdProperty_Lowercase_Mapping(c) \
-    Coatl_GetUcdProperty_Lc(c)
+#define Coatl_GetUcdProperty_Lowercase_Mapping(c, lengthPtr) \
+    Coatl_GetUcdProperty_Lc((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**NFKC_Casefold**' for given codepoint.
@@ -195,14 +207,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**NFKC_Casefold**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**NFKC_CF**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_NFKC_CF
  * @see Coatl_GetUcdProperty_NFKC_CF
  * @see COATL_UCD_NFKC_CASEFOLD
  */
-#define Coatl_GetUcdProperty_NFKC_Casefold(c) \
-    Coatl_GetUcdProperty_NFKC_CF(c)
+#define Coatl_GetUcdProperty_NFKC_Casefold(c, lengthPtr) \
+    Coatl_GetUcdProperty_NFKC_CF((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Simple_Case_Folding**' for given codepoint.
@@ -285,14 +301,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Titlecase_Mapping**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**tc**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_TC
  * @see Coatl_GetUcdProperty_Tc
  * @see COATL_UCD_TITLECASE_MAPPING
  */
-#define Coatl_GetUcdProperty_Titlecase_Mapping(c) \
-    Coatl_GetUcdProperty_Tc(c)
+#define Coatl_GetUcdProperty_Titlecase_Mapping(c, lengthPtr) \
+    Coatl_GetUcdProperty_Tc((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Uppercase_Mapping**' for given codepoint.
@@ -300,14 +320,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Uppercase_Mapping**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**uc**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_UC
  * @see Coatl_GetUcdProperty_Uc
  * @see COATL_UCD_UPPERCASE_MAPPING
  */
-#define Coatl_GetUcdProperty_Uppercase_Mapping(c) \
-    Coatl_GetUcdProperty_Uc(c)
+#define Coatl_GetUcdProperty_Uppercase_Mapping(c, lengthPtr) \
+    Coatl_GetUcdProperty_Uc((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Bidi_Mirroring_Glyph**' for given codepoint.
@@ -345,14 +369,18 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @param c Codepoint to get UCD property value for.
  *
- * @return Value of UCD property '**Script_Extensions**'.
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**scx**'. 
+ *
+ * Entries can be safely cast to <Coatl_Ucd_Sc>.
  *
  * @see COATL_UCD_SCX
  * @see Coatl_GetUcdProperty_Scx
  * @see COATL_UCD_SCRIPT_EXTENSIONS
  */
-#define Coatl_GetUcdProperty_Script_Extensions(c) \
-    Coatl_GetUcdProperty_Scx(c)
+#define Coatl_GetUcdProperty_Script_Extensions(c, lengthPtr) \
+    Coatl_GetUcdProperty_Scx((c), (lengthPtr))
 
 /**
  * Get value of UCD property '**Block**' for given codepoint.
