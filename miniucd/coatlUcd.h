@@ -154,8 +154,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @return Beginning of value list for UCD property '**cf**'. 
  *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
- *
  * @see COATL_UCD_CF
  * @see Coatl_GetUcdProperty_Cf
  * @see COATL_UCD_CASE_FOLDING
@@ -172,8 +170,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  * @param[out] lengthPtr    Value list length.
  *
  * @return Beginning of value list for UCD property '**dm**'. 
- *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_DM
  * @see Coatl_GetUcdProperty_Dm
@@ -192,8 +188,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @return Beginning of value list for UCD property '**lc**'. 
  *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
- *
  * @see COATL_UCD_LC
  * @see Coatl_GetUcdProperty_Lc
  * @see COATL_UCD_LOWERCASE_MAPPING
@@ -210,8 +204,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  * @param[out] lengthPtr    Value list length.
  *
  * @return Beginning of value list for UCD property '**NFKC_CF**'. 
- *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_NFKC_CF
  * @see Coatl_GetUcdProperty_NFKC_CF
@@ -305,8 +297,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  *
  * @return Beginning of value list for UCD property '**tc**'. 
  *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
- *
  * @see COATL_UCD_TC
  * @see Coatl_GetUcdProperty_Tc
  * @see COATL_UCD_TITLECASE_MAPPING
@@ -323,8 +313,6 @@ EXTERN int              Coatl_GetUcdProperty_XIDS(Col_Char c);
  * @param[out] lengthPtr    Value list length.
  *
  * @return Beginning of value list for UCD property '**uc**'. 
- *
- * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_UC
  * @see Coatl_GetUcdProperty_Uc

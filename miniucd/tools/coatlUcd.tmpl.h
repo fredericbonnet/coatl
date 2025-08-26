@@ -82,6 +82,25 @@ propertyAccessorAliasList
  *
  * @return Beginning of value list for UCD property '**${property}**'. 
  *
+ * @see COATL_UCD_${PROPERTY}
+ * @see Coatl_GetUcdProperty_${Property}
+ * @see COATL_UCD_${ALIAS}
+ */
+#define Coatl_GetUcdProperty_${Alias}(c, lengthPtr) \
+    Coatl_GetUcdProperty_${Property}((c), (lengthPtr))}
+
+propertyAccessorAliasEnumList
+{
+/**
+ * Get value of UCD property '**${alias}**' for given codepoint.
+ * Alias for property UCD property accessor '**${Property}**'
+ *
+ * @param c Codepoint to get UCD property value for.
+ *
+ * @param[out] lengthPtr    Value list length.
+ *
+ * @return Beginning of value list for UCD property '**${property}**'. 
+ *
  * Entries can be safely cast to <Coatl_Ucd_${ElementProperty}>.
  *
  * @see COATL_UCD_${PROPERTY}

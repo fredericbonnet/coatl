@@ -572,7 +572,11 @@ function main() {
                     });
                 }
                 
-                if (['mcp', 'enumList'].includes(type)) {
+                if (type === 'enumList') {
+                    if (ucdTemplates.propertyAccessorAliasEnumList) {
+                        headerContent +=  substitute(ucdTemplates.propertyAccessorAliasEnumList, context) + '\n';
+                    }
+                } else if (type === 'mcp') {
                     if (ucdTemplates.propertyAccessorAliasList) {
                         headerContent +=  substitute(ucdTemplates.propertyAccessorAliasList, context) + '\n';
                     }
