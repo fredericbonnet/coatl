@@ -1,6 +1,7 @@
 {
   "type": "module",
   "dependencies": {
+    "ejs": "^3.1.10",
     "fast-xml-parser": "^4.0.0"
   }
 }
