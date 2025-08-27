@@ -138,7 +138,7 @@ static const SymbolInfo symbols[] = {
     {"right-brace",             '}'},
     {"right-curly-bracket",     '}'},
     {"tilde",                   '~'},
-    {"DEL",                     ''},
+    {"DEL",                     '\x7F'},
     {NULL}
 };
 
@@ -2262,5 +2262,4 @@ GetCvec_xdigit(
 #endif
     return cv;
 }
-
 

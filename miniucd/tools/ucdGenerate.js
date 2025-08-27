@@ -9,12 +9,12 @@
 
 import { readFileSync, writeFileSync, existsSync } from "fs";
 import { join } from "path";
+import ejs from "ejs";
 import { properties } from "./coatlUcd_propertyTypes.js";
 import { classes, classes_nocase, symbols } from "./coatlUcd_regc_ucd.js";
 import * as ucdTemplates from "./coatlUcd.tmpl.h.js";
 import * as implTemplates from "./coatlUcd.tmpl.c.js";
 import * as propTemplates from "./coatlUcdProperties.tmpl.h.js";
-import * as regexTemplates from "./regc_ucd.tmpl.c.js";
 
 const outroot = "..";
 const version = "13.0.0";
@@ -916,126 +916,15 @@ function main() {
   // Generate regc_ucd.c
   ///////////////////////////////////////////////////////////////////////////
 
-  let regexContent = "";
-  regexContent += regexTemplates.header({}) + "\n";
-
-  // Generate procedure declarations
-  for (const className of Object.keys(classes)) {
-    regexContent += regexTemplates.procDecl({ className }) + "\n";
-  }
-  regexContent += regexTemplates.headerEnd({}) + "\n";
-
-  // Generate symbol information
-  let symbolInfos = "";
-  for (const [symbol, char] of Object.entries(symbols)) {
-    let charCode = char.charCodeAt(0);
-    let displayChar = char;
-
-    if (charCode < 0x20) {
-      displayChar = `\\x${charCode
-        .toString(16)
-        .toUpperCase()
-        .padStart(2, "0")}`;
-    } else {
-      switch (char) {
-        case "\\":
-        case "'":
-        case '"':
-          displayChar = "\\" + char;
-          break;
-      }
-    }
-
-    const padding = " ".repeat(Math.max(0, 23 - symbol.length));
-    symbolInfos += regexTemplates.symbolInfo({
-      symbol,
-      char: displayChar,
-      padding,
-    });
-  }
-  regexContent += regexTemplates.symbols({ symbolInfos }) + "\n";
-
-  // Generate class information table FIRST (correct order)
-  let classInfos = "";
-  for (const [className] of Object.entries(classes)) {
-    const CLASS = className.toUpperCase();
-    const classNocase = classes_nocase[className] || className;
-    const padding = " ".repeat(Math.max(0, 6 - className.length));
-
-    classInfos += regexTemplates.classInfo({
-      className,
-      CLASS,
-      classNocase,
-      padding,
-    });
-  }
-  regexContent += regexTemplates.classes({ classInfos }) + "\n";
-
-  // Generate character data for each class AFTER class table
-  for (const [className, criteria] of Object.entries(classes)) {
-    const CLASS = className.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - className.length));
-
-    const { charValues, rangeValues } = processClassCriteria(
-      criteria,
-      propertyValues
-    );
-
-    // Clean up debug output
-    // if (className === 'word') {
-    //     console.log(`Debug ${className}: ${Math.floor(rangeValues.length / 2)} ranges, ${charValues.length} chars`);
-    // }
-
-    // Generate character array
-    const nbChars = charValues.length;
-    if (nbChars > 0) {
-      const chars = formatArrayValues(charValues);
-      regexContent +=
-        regexTemplates.charVar({
-          className,
-          chars,
-        }) + "\n";
-    }
-    regexContent +=
-      regexTemplates.nbCharConstant({
-        className,
-        CLASS,
-        padding,
-        nbChars,
-      }) + "\n";
-
-    // Generate range array
-    const nbRanges = Math.floor(rangeValues.length / 2);
-    if (nbRanges > 0) {
-      const ranges = formatArrayValues(rangeValues);
-      regexContent +=
-        regexTemplates.rangeVar({
-          className,
-          ranges,
-        }) + "\n";
-    }
-    regexContent +=
-      regexTemplates.nbRangeConstant({
-        className,
-        CLASS,
-        padding,
-        nbRanges,
-      }) + "\n";
-  }
-
-  // Generate GetCvec functions
-  for (const className of Object.keys(classes)) {
-    const CLASS = className.toUpperCase();
-
-    regexContent +=
-      regexTemplates.procDef({
-        className,
-        CLASS,
-      }) + "\n";
-  }
-
-  regexContent += regexTemplates.footer({}) + "\n";
-
+  const template = readFileSync("./regc_ucd.tmpl.ejs.c").toString();
+  const regexContent = ejs.render(template, {
+    classes,
+    classes_nocase,
+    symbols,
+    propertyValues,
+    processClassCriteria,
+    formatArrayValues,
+  });
   writeFileSync(join(outroot, "regc_ucd.c"), regexContent);
 
   console.log("Done generating files");
