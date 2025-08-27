@@ -14,7 +14,6 @@ import { properties } from "./coatlUcd_propertyTypes.js";
 import { classes, classes_nocase, symbols } from "./coatlUcd_regc_ucd.js";
 import * as ucdTemplates from "./coatlUcd.tmpl.h.js";
 import * as implTemplates from "./coatlUcd.tmpl.c.js";
-import * as propTemplates from "./coatlUcdProperties.tmpl.h.js";
 
 const outroot = "..";
 const version = "13.0.0";
@@ -67,56 +66,6 @@ function parsePropertyAliases() {
   }
 
   return propertyAliases;
-}
-
-/**
- * Generate property enum values and aliases
- */
-function generatePropertiesEnum(propertyAliases, templates) {
-  let values = "";
-  let number = 0;
-
-  for (const [property, info] of Object.entries(properties)) {
-    if (info.type === "deprecated") continue;
-
-    number++;
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-
-    const aliases = [];
-    const ALIASES = [];
-
-    if (propertyAliases[property]) {
-      for (const alias of propertyAliases[property]) {
-        const ALIAS = alias.toUpperCase();
-        aliases.push(templates.propertyAlias({ alias }));
-        if (!ALIASES.includes(ALIAS)) {
-          ALIASES.push(ALIAS);
-        }
-      }
-    }
-
-    const aliasesStr = aliases.join(", ");
-    values += templates.propertiesEnumValue({
-      Property,
-      PROPERTY,
-      property,
-      number,
-      aliases: aliasesStr,
-    });
-
-    // Generate aliases
-    for (const ALIAS of ALIASES) {
-      if (ALIAS === PROPERTY) continue;
-      values += templates.propertiesEnumAlias({
-        PROPERTY,
-        ALIAS,
-      });
-    }
-  }
-
-  return templates.propertiesEnum({ values, number });
 }
 
 /**
@@ -257,12 +206,7 @@ function processClassCriteria(criteria, propertyValues) {
   return { charValues, rangeValues };
 }
 
-/**
- * Generate property value enums
- */
-function generatePropertyEnums(templates) {
-  let result = "";
-
+function getPropertiesWithValues() {
   // First need to parse PropertyValueAliases.txt to get enum values
   const filePath = `${ucdroot}/PropertyValueAliases.txt`;
   const content = readFileSync(filePath, "utf8");
@@ -299,71 +243,7 @@ function generatePropertyEnums(templates) {
     }
     updatedProperties[property].values.push(aliases);
   }
-
-  // Generate enums
-  for (const [property, info] of Object.entries(updatedProperties)) {
-    if (info.type !== "enum" || !info.values) continue;
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 9 - property.length));
-
-    let values = "";
-    let number = 0;
-
-    for (const valueAliases of info.values) {
-      number++;
-
-      const aliases = [];
-      const ALIASES = [];
-
-      for (const alias of valueAliases) {
-        const ALIAS = alias.toUpperCase().replace(/[.\-]/g, "_");
-        const formattedAlias = templates.propertyValueAlias({ alias });
-
-        // Deduplicate both aliases and ALIASES arrays
-        if (!aliases.includes(formattedAlias)) {
-          aliases.push(formattedAlias);
-        }
-        if (!ALIASES.includes(ALIAS)) {
-          ALIASES.push(ALIAS);
-        }
-      }
-
-      const value = aliases[0] || "";
-      const VALUE = ALIASES[0] || "";
-      const aliasesStr = aliases.join(", ");
-
-      values += templates.propertyEnumValue({
-        aliases: aliasesStr,
-        PROPERTY,
-        VALUE,
-        number,
-      });
-
-      // Generate aliases
-      for (const ALIAS of ALIASES) {
-        if (ALIAS === VALUE) continue;
-        values += templates.propertyEnumAlias({
-          PROPERTY,
-          ALIAS,
-          VALUE,
-        });
-      }
-    }
-
-    result +=
-      templates.propertyEnum({
-        property,
-        Property,
-        PROPERTY,
-        values,
-        number,
-        padding,
-      }) + "\n";
-  }
-
-  return result;
+  return updatedProperties;
 }
 
 /**
@@ -385,19 +265,14 @@ function main() {
   // Generate coatlUcdProperties.h
   ///////////////////////////////////////////////////////////////////////////
 
-  let propContent = "";
-  propContent += propTemplates.header({});
-  propContent += "\n" + propTemplates.ucdPropertiesGroupBegin({}) + "\n";
-
-  // Generate properties enum
-  propContent += generatePropertiesEnum(propertyAliases, propTemplates);
-
-  // Generate property value enums
-  propContent += "\n" + generatePropertyEnums(propTemplates);
-
-  propContent += propTemplates.ucdPropertiesGroupEnd({}) + "\n";
-  propContent += propTemplates.footer({}) + "\n";
-
+  const updatedProperties = getPropertiesWithValues();
+  const propTemplate = readFileSync(
+    "./coatlUcdProperties.tmpl.ejs.h"
+  ).toString();
+  const propContent = ejs.render(propTemplate, {
+    properties: updatedProperties,
+    propertyAliases,
+  });
   writeFileSync(join(outroot, "coatlUcdProperties.h"), propContent);
 
   console.log("Generating UCD header and implementation...");
@@ -916,8 +791,8 @@ function main() {
   // Generate regc_ucd.c
   ///////////////////////////////////////////////////////////////////////////
 
-  const template = readFileSync("./regc_ucd.tmpl.ejs.c").toString();
-  const regexContent = ejs.render(template, {
+  const regexTemplate = readFileSync("./regc_ucd.tmpl.ejs.c").toString();
+  const regexContent = ejs.render(regexTemplate, {
     classes,
     classes_nocase,
     symbols,
