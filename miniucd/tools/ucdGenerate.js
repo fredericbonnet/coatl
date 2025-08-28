@@ -12,7 +12,6 @@ import { join } from "path";
 import ejs from "ejs";
 import { properties } from "./coatlUcd_propertyTypes.js";
 import { classes, classes_nocase, symbols } from "./coatlUcd_regc_ucd.js";
-import * as ucdTemplates from "./coatlUcd.tmpl.h.js";
 import * as implTemplates from "./coatlUcd.tmpl.c.js";
 
 const outroot = "..";
@@ -212,8 +211,6 @@ function getPropertiesWithValues() {
   const content = readFileSync(filePath, "utf8");
   const lines = content.split("\n");
 
-  const updatedProperties = JSON.parse(JSON.stringify(properties));
-
   // Parse PropertyValueAliases.txt
   for (const line of lines) {
     let [lineContent, comment] = line.split("#");
@@ -224,26 +221,21 @@ function getPropertiesWithValues() {
     const parts = lineContent.split(";").map((p) => p.trim());
     const property = parts[0];
 
-    if (
-      !updatedProperties[property] ||
-      updatedProperties[property].type !== "enum"
-    ) {
+    if (!properties[property] || properties[property].type !== "enum") {
       continue;
     }
 
     // Special case: don't define OR-ed General Category values
-    if (property === "gc" && comment) {
-      continue;
-    }
+    if (property === "gc" && comment) continue;
 
     const aliases = parts.slice(1).filter((alias) => alias);
 
-    if (!updatedProperties[property].values) {
-      updatedProperties[property].values = [];
+    if (!properties[property].values) {
+      properties[property].values = [];
     }
-    updatedProperties[property].values.push(aliases);
+    properties[property].values.push(aliases);
   }
-  return updatedProperties;
+  return properties;
 }
 
 /**
@@ -259,162 +251,35 @@ function main() {
   // Parse property aliases
   const propertyAliases = parsePropertyAliases();
 
-  console.log("Generating UCD Properties header...");
+  getPropertiesWithValues();
 
   ///////////////////////////////////////////////////////////////////////////
   // Generate coatlUcdProperties.h
   ///////////////////////////////////////////////////////////////////////////
 
-  const updatedProperties = getPropertiesWithValues();
+  console.log("Generating UCD Properties header...");
   const propTemplate = readFileSync(
     "./coatlUcdProperties.tmpl.ejs.h"
   ).toString();
   const propContent = ejs.render(propTemplate, {
-    properties: updatedProperties,
+    properties,
     propertyAliases,
   });
   writeFileSync(join(outroot, "coatlUcdProperties.h"), propContent);
-
-  console.log("Generating UCD header and implementation...");
 
   ///////////////////////////////////////////////////////////////////////////
   // Generate coatlUcd.h and coatlUcd.c
   ///////////////////////////////////////////////////////////////////////////
 
+  console.log("Generating UCD header and implementation...");
+
   // Generate header file
-  let headerContent = "";
-  headerContent += ucdTemplates.header({}) + "\n";
-  headerContent += ucdTemplates.ucdPropertyAccessorsGroupBegin({}) + "\n";
-
-  // Generate accessor declarations
-  for (const [property, info] of Object.entries(properties)) {
-    if (["deprecated", "name"].includes(info.type)) continue;
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
-
-    const type = info.type;
-    const context = { Property, PROPERTY, property, padding, type };
-
-    if (type === "enumList") {
-      const elementProperty = info.enumType;
-      const ElementProperty = capitalize(elementProperty);
-      const ELEMENT_PROPERTY = elementProperty.toUpperCase();
-
-      // Get correct value count from PropertyValueAliases.txt (same as generatePropertyEnums)
-      let nbValues = 256; // fallback
-
-      if (
-        properties[elementProperty] &&
-        properties[elementProperty].type === "enum"
-      ) {
-        const filePath = `${ucdroot}/PropertyValueAliases.txt`;
-        const content = readFileSync(filePath, "utf8");
-        const lines = content.split("\n");
-
-        let valueCount = 0;
-        for (const line of lines) {
-          let [lineContent, comment] = line.split("#");
-          lineContent = lineContent.trim();
-
-          if (!lineContent) continue;
-
-          const parts = lineContent.split(";").map((p) => p.trim());
-          if (parts[0] === elementProperty) {
-            // Special case: don't count OR-ed General Category values
-            if (elementProperty === "gc" && comment) continue;
-            valueCount++;
-          }
-        }
-
-        if (valueCount > 0) {
-          nbValues = valueCount;
-        }
-      }
-
-      const valueType =
-        nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
-
-      // console.log(`Debug: ${elementProperty} has ${nbValues} values, using ${valueType}`);
-
-      Object.assign(context, {
-        elementProperty,
-        ElementProperty,
-        ELEMENT_PROPERTY,
-        nbValues,
-        valueType,
-      });
-    }
-
-    const templateName = `propertyAccessor_${type}`;
-    if (ucdTemplates[templateName]) {
-      headerContent += ucdTemplates[templateName](context) + "\n";
-    } else {
-      console.warn(`Missing template: ${templateName}`);
-    }
-  }
-
-  // Generate accessor aliases
-  for (const [property, info] of Object.entries(properties)) {
-    if (["deprecated", "name"].includes(info.type)) continue;
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-    const type = info.type;
-
-    if (propertyAliases[property]) {
-      for (const alias of propertyAliases[property]) {
-        const Alias = capitalize(alias);
-        const ALIAS = alias.toUpperCase();
-
-        if (alias === property || Alias === Property) continue;
-
-        const context = {
-          Property,
-          PROPERTY,
-          Alias,
-          ALIAS,
-          alias,
-          property,
-          type,
-        };
-
-        // Add type-specific context for enumList
-        if (type === "enumList") {
-          const elementProperty = info.enumType;
-          const ElementProperty = capitalize(elementProperty);
-          const ELEMENT_PROPERTY = elementProperty.toUpperCase();
-          Object.assign(context, {
-            elementProperty,
-            ElementProperty,
-            ELEMENT_PROPERTY,
-          });
-        }
-
-        if (type === "enumList") {
-          if (ucdTemplates.propertyAccessorAliasEnumList) {
-            headerContent +=
-              ucdTemplates.propertyAccessorAliasEnumList(context) + "\n";
-          }
-        } else if (type === "mcp") {
-          if (ucdTemplates.propertyAccessorAliasList) {
-            headerContent +=
-              ucdTemplates.propertyAccessorAliasList(context) + "\n";
-          }
-        } else {
-          if (ucdTemplates.propertyAccessorAlias) {
-            headerContent += ucdTemplates.propertyAccessorAlias(context) + "\n";
-          }
-        }
-      }
-    }
-  }
-
-  headerContent += ucdTemplates.ucdPropertyAccessorsGroupEnd({}) + "\n";
-  headerContent += ucdTemplates.footer({}) + "\n";
-
-  writeFileSync(join(outroot, "coatlUcd.h"), headerContent);
+  const ucdTemplate = readFileSync("./coatlUcd.tmpl.ejs.h").toString();
+  const ucdContent = ejs.render(ucdTemplate, {
+    properties,
+    propertyAliases,
+  });
+  writeFileSync(join(outroot, "coatlUcd.h"), ucdContent);
 
   // Generate implementation file (simplified version)
   let implContent = "";
@@ -785,12 +650,11 @@ function main() {
 
   writeFileSync(join(outroot, "coatlUcd.c"), implContent);
 
-  console.log("Generating regex locale...");
-
   ///////////////////////////////////////////////////////////////////////////
   // Generate regc_ucd.c
   ///////////////////////////////////////////////////////////////////////////
 
+  console.log("Generating regex locale...");
   const regexTemplate = readFileSync("./regc_ucd.tmpl.ejs.c").toString();
   const regexContent = ejs.render(regexTemplate, {
     classes,
