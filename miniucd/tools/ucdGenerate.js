@@ -40,25 +40,23 @@ function capitalize(str) {
 }
 
 /**
- * Parse property aliases from PropertyAliases.txt
+ * Parse PropertyAliases.txt and generate enum values for property names.
  */
 function parsePropertyAliases() {
   const filePath = `${ucdroot}/PropertyAliases.txt`;
   const content = readFileSync(filePath, "utf8");
-  const lines = content.split("\n");
 
   const propertyAliases = {};
+  for (const line of content.split("\n").map((line) => line.trim())) {
+    // Skip blank lines.
+    if (!line) continue;
 
-  for (const line of lines) {
-    const trimmed = line.trim();
-
-    // Skip blank lines and comments
-    if (!trimmed || trimmed.startsWith("#")) continue;
+    // Skip comments.
+    if (line.startsWith("#")) continue;
 
     // Semicolon-separated list of property aliases
-    const aliases = trimmed.split(";").map((alias) => alias.trim());
-
-    // Map each alias to the full list
+    const split = line.split(";");
+    const aliases = split.map((alias) => alias.trim());
     for (const alias of aliases) {
       propertyAliases[alias] = aliases;
     }
@@ -123,8 +121,10 @@ function formatEnumValues(values) {
   return result;
 }
 
+const toHex = (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`;
+
 /**
- * Process class criteria to generate character and range arrays
+ * Generate charValues and rangeValues for regc_ucd.c
  */
 function processClassCriteria(criteria, propertyValues) {
   const charValues = [];
@@ -133,9 +133,7 @@ function processClassCriteria(criteria, propertyValues) {
   // Handle single character
   if (criteria.char) {
     const charCode = criteria.char.charCodeAt(0);
-    charValues.push(
-      `0x${charCode.toString(16).toUpperCase().padStart(4, "0")}`
-    );
+    charValues.push(toHex(charCode));
   }
 
   // Handle multiple character ranges (like xdigit)
@@ -144,60 +142,33 @@ function processClassCriteria(criteria, propertyValues) {
       const [start, end] = rangePair;
       const startCode = start.charCodeAt(0);
       const endCode = end.charCodeAt(0);
-      rangeValues.push(
-        `0x${startCode.toString(16).toUpperCase().padStart(4, "0")}`,
-        `0x${endCode.toString(16).toUpperCase().padStart(4, "0")}`
-      );
+      rangeValues.push(toHex(startCode), toHex(endCode));
     }
   }
 
   // Handle property-based criteria
   if (criteria.property) {
     for (const [property, regex] of Object.entries(criteria.property)) {
-      const propValues = propertyValues[property];
-      if (!propValues) {
-        console.warn(`Property ${property} not found in data`);
-        continue;
-      }
-
       let match = false;
       let lastCp = 0;
-
-      // Convert hex string keys to numbers and sort, ensuring we include 0x0000
-      const allEntries = Object.entries(propValues)
-        .map(([cp, value]) => [parseInt(cp, 16), value])
-        .sort(([a], [b]) => a - b);
-
-      // Add a sentinel entry to ensure we process the final range
-      allEntries.push([0x110000, ""]); // Beyond Unicode range
-
-      for (const [cp, value] of allEntries) {
-        const isMatch = regex.test(value);
-
-        if (isMatch && !match) {
-          // Start of a matching range
-          lastCp = cp;
-          match = true;
-        } else if (match && (!isMatch || cp >= 0x110000)) {
-          // End of a matching range
+      for (const [cpHex, value] of Object.entries(propertyValues[property])) {
+        const cp = parseInt(cpHex, 16);
+        if (regex.test(value)) {
+          if (!match) {
+            lastCp = cp;
+            match = true;
+          }
+        } else if (match && cp != 0) {
           if (cp - lastCp === 1) {
-            // Single character
-            charValues.push(
-              `0x${lastCp.toString(16).toUpperCase().padStart(4, "0")}`
-            );
+            charValues.push(toHex(lastCp));
           } else {
-            // Range of characters
-            const endCp =
-              cp >= 0x110000
-                ? "COL_CHAR_MAX"
-                : `0x${(cp - 1).toString(16).toUpperCase().padStart(4, "0")}`;
-            rangeValues.push(
-              `0x${lastCp.toString(16).toUpperCase().padStart(4, "0")}`,
-              endCp
-            );
+            rangeValues.push(toHex(lastCp), toHex(cp - 1));
           }
           match = false;
         }
+      }
+      if (match) {
+        rangeValues.push(toHex(lastCp), "COL_CHAR_MAX");
       }
     }
   }
@@ -205,37 +176,44 @@ function processClassCriteria(criteria, propertyValues) {
   return { charValues, rangeValues };
 }
 
-function getPropertiesWithValues() {
-  // First need to parse PropertyValueAliases.txt to get enum values
+/*
+ * Parse PropertyValueAliases.txt and generate values for enumerated properties.
+ */
+function parsePropertyValueAliases(properties) {
   const filePath = `${ucdroot}/PropertyValueAliases.txt`;
   const content = readFileSync(filePath, "utf8");
-  const lines = content.split("\n");
-
-  // Parse PropertyValueAliases.txt
-  for (const line of lines) {
+  for (const line of content.split("\n")) {
+    // Trailing comment.
     let [lineContent, comment] = line.split("#");
+
     lineContent = lineContent.trim();
 
+    // Skip blank lines.
     if (!lineContent) continue;
 
-    const parts = lineContent.split(";").map((p) => p.trim());
-    const property = parts[0];
+    // Semicolon-separated list.
+    const split = lineContent.split(";");
 
-    if (!properties[property] || properties[property].type !== "enum") {
+    // First one is property name.
+    const property = split[0].trim();
+
+    // Skip unknown & non-enum properties.
+    if (!properties[property] || properties[property].type !== "enum") continue;
+
+    if (property === "gc" && comment) {
+      // Special case: don't define OR-ed General Category values (e.g.
+      // L/Letter = Ll | Lm | Lo | Lt | Lu).
       continue;
     }
 
-    // Special case: don't define OR-ed General Category values
-    if (property === "gc" && comment) continue;
-
-    const aliases = parts.slice(1).filter((alias) => alias);
+    // Remainder are value aliases.
+    const aliases = [...new Set(split.slice(1).map((alias) => alias.trim()))];
 
     if (!properties[property].values) {
       properties[property].values = [];
     }
     properties[property].values.push(aliases);
   }
-  return properties;
 }
 
 /**
@@ -251,7 +229,7 @@ function main() {
   // Parse property aliases
   const propertyAliases = parsePropertyAliases();
 
-  getPropertiesWithValues();
+  parsePropertyValueAliases(properties);
 
   ///////////////////////////////////////////////////////////////////////////
   // Generate coatlUcdProperties.h
@@ -382,9 +360,7 @@ function main() {
             key = value.join(" ");
           } else {
             // For mcp types, use hex format (e.g., "0x0073 0x0073")
-            key = value
-              .map((v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`)
-              .join(" ");
+            key = value.map(toHex).join(" ");
           }
         } else {
           key = String(value);
@@ -401,25 +377,13 @@ function main() {
         let aStr, bStr;
         if (Array.isArray(a)) {
           aStr =
-            info.type === "enumList"
-              ? a.join(" ")
-              : a
-                  .map(
-                    (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`
-                  )
-                  .join(" ");
+            info.type === "enumList" ? a.join(" ") : a.map(toHex).join(" ");
         } else {
           aStr = String(a);
         }
         if (Array.isArray(b)) {
           bStr =
-            info.type === "enumList"
-              ? b.join(" ")
-              : b
-                  .map(
-                    (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`
-                  )
-                  .join(" ");
+            info.type === "enumList" ? b.join(" ") : b.map(toHex).join(" ");
         } else {
           bStr = String(b);
         }
@@ -440,11 +404,7 @@ function main() {
           mapKey =
             info.type === "enumList"
               ? value.join(" ")
-              : value
-                  .map(
-                    (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`
-                  )
-                  .join(" ");
+              : value.map(toHex).join(" ");
         } else {
           mapKey = value;
         }
@@ -467,13 +427,7 @@ function main() {
         let mapKey;
         if (Array.isArray(val)) {
           mapKey =
-            info.type === "enumList"
-              ? val.join(" ")
-              : val
-                  .map(
-                    (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`
-                  )
-                  .join(" ");
+            info.type === "enumList" ? val.join(" ") : val.map(toHex).join(" ");
         } else {
           mapKey = val;
         }
@@ -558,9 +512,7 @@ function main() {
                 if (v < 0) {
                   flatElements.push(v); // Negative numbers stay decimal
                 } else {
-                  flatElements.push(
-                    `0x${v.toString(16).toUpperCase().padStart(4, "0")}`
-                  );
+                  flatElements.push(toHex(v));
                 }
               }
             } else if (val !== 0) {
