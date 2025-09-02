@@ -249,28 +249,11 @@ function main() {
   // Generate miniucd.h
   ///////////////////////////////////////////////////////////////////////////
 
-  console.log("Generating UCD Properties header...");
-  const propTemplate = readFileSync(
-    "./coatlUcdProperties.tmpl.ejs.h"
-  ).toString();
-  const propContent = ejs.render(propTemplate, {
+  console.log("Generating UCD header...");
+  const miniucdTemplate = readFileSync("./miniucd.tmpl.ejs.h").toString();
+  const miniucdContent = ejs.render(miniucdTemplate, {
     properties,
     propertyAliases,
-    toConstant,
-    capitalize,
-  });
-
-  console.log("Generating UCD header and implementation...");
-  const ucdTemplate = readFileSync("./coatlUcd.tmpl.ejs.h").toString();
-  const ucdContent = ejs.render(ucdTemplate, {
-    properties,
-    propertyAliases,
-    capitalize,
-  });
-
-  const implTemplate = readFileSync("./coatlUcd.tmpl.ejs.c").toString();
-  const implContent = ejs.render(implTemplate, {
-    properties,
     propertyValues,
     processRangeValues,
     formatArrayValues,
@@ -278,17 +261,7 @@ function main() {
     toHex,
     capitalize,
   });
-
-  writeFileSync(
-    join(outroot, "miniucd.h"),
-    `${propContent}
-${ucdContent}
-
-#ifdef MINIUCD_IMPLEMENTATION
-${implContent}
-#endif /* MINIUCD_IMPLEMENTATION */
-`
-  );
+  writeFileSync(join(outroot, "miniucd.h"), miniucdContent);
 
   ///////////////////////////////////////////////////////////////////////////
   // Generate regc_ucd.c
