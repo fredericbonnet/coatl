@@ -246,7 +246,7 @@ function main() {
   parsePropertyValueAliases(properties);
 
   ///////////////////////////////////////////////////////////////////////////
-  // Generate coatlUcdProperties.h
+  // Generate miniucd.h
   ///////////////////////////////////////////////////////////////////////////
 
   console.log("Generating UCD Properties header...");
@@ -259,22 +259,14 @@ function main() {
     toConstant,
     capitalize,
   });
-  writeFileSync(join(outroot, "coatlUcdProperties.h"), propContent);
-
-  ///////////////////////////////////////////////////////////////////////////
-  // Generate coatlUcd.h and coatlUcd.c
-  ///////////////////////////////////////////////////////////////////////////
 
   console.log("Generating UCD header and implementation...");
-
-  // Generate header file
   const ucdTemplate = readFileSync("./coatlUcd.tmpl.ejs.h").toString();
   const ucdContent = ejs.render(ucdTemplate, {
     properties,
     propertyAliases,
     capitalize,
   });
-  writeFileSync(join(outroot, "coatlUcd.h"), ucdContent);
 
   const implTemplate = readFileSync("./coatlUcd.tmpl.ejs.c").toString();
   const implContent = ejs.render(implTemplate, {
@@ -286,7 +278,17 @@ function main() {
     toHex,
     capitalize,
   });
-  writeFileSync(join(outroot, "coatlUcd.c"), implContent);
+
+  writeFileSync(
+    join(outroot, "miniucd.h"),
+    `${propContent}
+${ucdContent}
+
+#ifdef MINIUCD_IMPLEMENTATION
+${implContent}
+#endif /* MINIUCD_IMPLEMENTATION */
+`
+  );
 
   ///////////////////////////////////////////////////////////////////////////
   // Generate regc_ucd.c
