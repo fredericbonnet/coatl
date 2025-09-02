@@ -282,7 +282,7 @@ puts $out [subst -nobackslashes -nocommands $templates(ucdCompiledDataGroupBegin
 #    the set of unique values. This can be a C string or the first element in
 #    a list (usually zero-terminated, depending on the type).
 #
-# The code always choose the shortest integral type for indices & value storage
+# The code always chooses the shortest integral type for indices & value storage
 # (e.g. char for values < 256).
 
 dict for {property info} $properties {

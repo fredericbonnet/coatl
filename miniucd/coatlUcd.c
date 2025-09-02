@@ -28873,4 +28873,3 @@ Coatl_GetUcdProperty_XIDS(
 /* End of UCD Property Accessors */
 
 /* End of Unicode Character Database *//*!\}*/
-

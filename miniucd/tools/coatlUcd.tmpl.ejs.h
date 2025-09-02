@@ -23,66 +23,77 @@
  ***************************************************************************\{*/
 
 <%
-  function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  }
+  //
+  // Generate accessor declarations for all known properties.
+  //
+
   for (const [property, info] of Object.entries(properties)) {
     if (["deprecated", "name"].includes(info.type)) continue;
+
     const Property = capitalize(property);
+    const padding = " ".repeat(Math.max(0, 6 - property.length));
+
     switch (info.type) {
       case "boolean":
 %>EXTERN int              Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
 <%      
-        break
+        break;
 
       case "enum":
-        const padding = " ".repeat(Math.max(0, 6 - property.length));
 %>EXTERN Coatl_Ucd_<%-Property%><%-padding%> Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
 <%      
-        break
+        break;
 
       case "cp":
 %>EXTERN Col_Char         Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
 <%      
-        break
+        break;
 
       case "numeric":
 %>EXTERN const char *     Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
 <%      
-        break
+        break;
 
       case "string":
 %>EXTERN const char *     Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
 <%      
-        break
+        break;
 
       case "mcp":
 %>EXTERN const int *      Coatl_GetUcdProperty_<%-Property%>(Col_Char c,
                             size_t *lengthPtr);
 <%      
-        break
+        break;
 
-      case "enumList":
-        const nbValues = properties[info.enumType].values.length;
-        const valueType =
-          nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
+      case "enumList": {
+        const elementProperty = info.enumType
+
+        const nbValues = properties[elementProperty].values.length;
+        const valueType = nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
 %>EXTERN const unsigned <%-valueType%> * Coatl_GetUcdProperty_<%-Property%>(
                             Col_Char c,size_t *lengthPtr);
 <%      
-        break
+        break;
+      }
     }
   }
+
+  //
+  // Generate accessor macros for all known property aliases.
+  //
 
   for (const [property, info] of Object.entries(properties)) {
     if (["deprecated", "name"].includes(info.type)) continue;
 
     const Property = capitalize(property);
     const PROPERTY = property.toUpperCase();
+
+    const Aliases = []
     for (const alias of propertyAliases[property]) {
       const Alias = capitalize(alias);
+      if (alias === property || Alias === Property || Aliases.includes(Alias)) continue;
+      Aliases.push(Alias);
       const ALIAS = alias.toUpperCase();
-
-      if (alias === property || Alias === Property) continue;
 %>
 /**
  * Get value of UCD property '**<%-alias%>**' for given codepoint.
@@ -91,7 +102,7 @@
  * @param c Codepoint to get UCD property value for.
  *<%
       switch (info.type) {
-        case "enumList":
+        case "enumList": {
           const ElementProperty = capitalize(info.enumType);
 %>
  * @param[out] lengthPtr    Value list length.
@@ -101,6 +112,7 @@
  * Entries can be safely cast to <Coatl_Ucd_<%-ElementProperty%>>.
 <%
           break;
+        }
 
         case "mcp":
 %>

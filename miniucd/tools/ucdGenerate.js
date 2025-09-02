@@ -12,7 +12,6 @@ import { join } from "path";
 import ejs from "ejs";
 import { properties } from "./coatlUcd_propertyTypes.js";
 import { classes, classes_nocase, symbols } from "./coatlUcd_regc_ucd.js";
-import * as implTemplates from "./coatlUcd.tmpl.c.js";
 
 const outroot = "..";
 const version = "13.0.0";
@@ -85,43 +84,58 @@ function formatArrayValues(values, elementsPerLine = 8) {
   return result;
 }
 
-function formatUcdValues(values) {
-  if (values.length === 0) return "";
-
-  let result = "\n"; // Start with newline after opening brace
-  for (let i = 0; i < values.length; i++) {
-    if (i % 16 === 0) {
-      // 16 elements per line for numeric values
-      if (i > 0) result += ", \n"; // Add comma, space and newline for subsequent lines
-      result += " ".repeat(4); // 4-space indentation
-    } else {
-      result += ", ";
-    }
-    result += values[i];
-  }
-  result += ", \n"; // Add trailing comma and space to match Tcl output exactly
-  return result;
-}
-
-function formatEnumValues(values) {
-  if (values.length === 0) return "";
-
-  let result = "\n"; // Start with newline after opening brace
-  for (let i = 0; i < values.length; i++) {
-    if (i % 4 === 0) {
-      // 4 elements per line for enum values
-      if (i > 0) result += ", \n";
-      result += " ".repeat(4); // 4-space indentation
-    } else {
-      result += ", ";
-    }
-    result += values[i];
-  }
-  result += ", \n"; // Add trailing comma and space to match Tcl output exactly
-  return result;
-}
-
 const toHex = (v) => `0x${v.toString(16).toUpperCase().padStart(4, "0")}`;
+const toConstant = (v) => v.toUpperCase().replace(/[.\-]/g, "_");
+
+/**
+ * Generate indices and uniqueValues for coatlUcd.c
+ */
+function processRangeValues(values, type) {
+  // CRITICAL: Use the same string format as Tcl for sorting if we want to preserve output
+  const valueKey = (value) => {
+    if (Array.isArray(value)) {
+      if (type === "enumList") {
+        // For enumList, use space-separated string format (e.g., "Arab Copt")
+        return value.join(" ");
+      } else {
+        // For mcp types, use hex format (e.g., "0x0073 0x0073")
+        return value.map(toHex).join(" ");
+      }
+    } else {
+      return String(value);
+    }
+  };
+  const uniqueMap = new Map();
+  for (const value of values) {
+    uniqueMap.set(valueKey(value), value);
+  }
+  const uniqueValues = Array.from(uniqueMap.values()).sort((a, b) => {
+    const aStr = valueKey(a);
+    const bStr = valueKey(b);
+    if (aStr < bStr) return -1;
+    if (aStr > bStr) return 1;
+    return 0;
+  });
+  const valueIndices = new Map();
+  let nb = 0;
+  for (const value of uniqueValues) {
+    valueIndices.set(valueKey(value), nb);
+    nb++;
+    switch (type) {
+      case "numeric":
+      case "string":
+        break;
+      default:
+        if (value !== 0 && value !== "0") {
+          const length = Array.isArray(value) ? value.length : 1;
+          nb += length;
+        }
+    }
+  }
+  const indices = values.map((val) => valueIndices.get(valueKey(val)));
+
+  return [indices, uniqueValues];
+}
 
 /**
  * Generate charValues and rangeValues for regc_ucd.c
@@ -242,6 +256,8 @@ function main() {
   const propContent = ejs.render(propTemplate, {
     properties,
     propertyAliases,
+    toConstant,
+    capitalize,
   });
   writeFileSync(join(outroot, "coatlUcdProperties.h"), propContent);
 
@@ -256,350 +272,20 @@ function main() {
   const ucdContent = ejs.render(ucdTemplate, {
     properties,
     propertyAliases,
+    capitalize,
   });
   writeFileSync(join(outroot, "coatlUcd.h"), ucdContent);
 
-  // Generate implementation file (simplified version)
-  let implContent = "";
-  implContent += implTemplates.header({}) + "\n";
-  implContent += implTemplates.ucdCompiledDataGroupBegin({}) + "\n";
-
-  // Generate data arrays (following same order as properties)
-  for (const [property, info] of Object.entries(properties)) {
-    if (!info || ["deprecated", "name"].includes(info.type)) continue;
-
-    // Find the property in parsed data (exact match first, then case-insensitive)
-    let ranges = propertyValues[property];
-    if (!ranges) {
-      // Try to find case-insensitive match
-      const propertyKey = Object.keys(propertyValues).find(
-        (key) => key.toLowerCase() === property.toLowerCase()
-      );
-      if (propertyKey) {
-        ranges = propertyValues[propertyKey];
-      }
-    }
-    if (!ranges) {
-      console.warn(`Property ${property} not found in parsed data`);
-      continue;
-    }
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
-
-    // Generate ranges array
-    const rangeEntries = Object.keys(ranges).slice(1); // Skip first entry (0x0000)
-    const rangesStr = formatArrayValues(rangeEntries);
-    const nbRanges = rangeEntries.length + 1;
-
-    const context = {
-      property,
-      Property,
-      PROPERTY,
-      padding,
-      ranges: rangesStr,
-      nbRanges,
-    };
-
-    if (info.type === "boolean" && implTemplates.rangeBooleanVar) {
-      implContent += implTemplates.rangeBooleanVar(context) + "\n";
-    } else if (implTemplates.rangeVar) {
-      implContent += implTemplates.rangeVar(context) + "\n";
-    }
-
-    implContent += implTemplates.nbRangeConstant(context) + "\n";
-
-    // Generate UCD_VALUE_0_ define for boolean properties
-    if (info.type === "boolean" && implTemplates.valueBooleanVar) {
-      // Get the first value (value at codepoint 0x0000) and convert to integer
-      const rawValue = ranges["0x0000"] || 0;
-      const value0 = rawValue === "Y" || rawValue === 1 ? 1 : 0;
-      const booleanContext = { ...context, value0 };
-      implContent += implTemplates.valueBooleanVar(booleanContext) + "\n";
-    }
-
-    // Generate value arrays based on property type
-    if (info.type === "cp" && implTemplates.valueCpVar) {
-      // Single-codepoint property values
-      const allValues = Object.values(ranges);
-      const valuesStr = formatUcdValues(allValues);
-      const cpContext = { ...context, values: valuesStr };
-      implContent += implTemplates.valueCpVar(cpContext) + "\n";
-    } else if (info.type === "enum" && implTemplates.valueEnumVar) {
-      // Enum property values
-      const allValues = Object.values(ranges).map((val) => {
-        if (typeof val === "string") {
-          return implTemplates.enumValue({
-            PROPERTY,
-            VALUE: val.toUpperCase().replace(/[.\-]/g, "_"),
-          });
-        }
-        return val;
-      });
-      const valuesStr = formatEnumValues(allValues); // Use formatEnumValues for enum properties
-      const enumContext = { ...context, values: valuesStr };
-      implContent += implTemplates.valueEnumVar(enumContext) + "\n";
-    } else if (
-      ["numeric", "string", "mcp", "enumList"].includes(info.type) &&
-      implTemplates.valueAtomVar
-    ) {
-      // Properties that use atom arrays - implement correct Tcl algorithm
-      // All property types (including MCP) use the same sorted atom approach
-      // Get unique values exactly like Tcl's lsort -unique behavior
-      // Need value-based comparison, not reference-based (Set compares arrays by reference)
-      const allValues = Object.values(ranges);
-      const uniqueMap = new Map();
-
-      // Create a value-based unique map using Tcl-compatible string format
-      for (const value of allValues) {
-        let key;
-        if (Array.isArray(value)) {
-          if (info.type === "enumList") {
-            // For enumList, use space-separated string format (e.g., "Arab Copt")
-            key = value.join(" ");
-          } else {
-            // For mcp types, use hex format (e.g., "0x0073 0x0073")
-            key = value.map(toHex).join(" ");
-          }
-        } else {
-          key = String(value);
-        }
-        if (!uniqueMap.has(key)) {
-          uniqueMap.set(key, value);
-        }
-      }
-
-      // Sort unique values to exactly match Tcl's lsort -unique behavior
-      // CRITICAL: Use the same string format as Tcl for sorting!
-      const uniqueValues = Array.from(uniqueMap.values()).sort((a, b) => {
-        // Convert to Tcl-compatible string format
-        let aStr, bStr;
-        if (Array.isArray(a)) {
-          aStr =
-            info.type === "enumList" ? a.join(" ") : a.map(toHex).join(" ");
-        } else {
-          aStr = String(a);
-        }
-        if (Array.isArray(b)) {
-          bStr =
-            info.type === "enumList" ? b.join(" ") : b.map(toHex).join(" ");
-        } else {
-          bStr = String(b);
-        }
-
-        // Lexicographic string comparison (what Tcl's lsort does)
-        if (aStr < bStr) return -1;
-        if (aStr > bStr) return 1;
-        return 0;
-      });
-
-      // Implement Tcl's indexing scheme exactly (lines 372-386 in ucdGenerate.tcl)
-      const valueToIndex = new Map();
-      let nb = 0;
-      for (const value of uniqueValues) {
-        // Use Tcl-compatible key for Map lookup
-        let mapKey;
-        if (Array.isArray(value)) {
-          mapKey =
-            info.type === "enumList"
-              ? value.join(" ")
-              : value.map(toHex).join(" ");
-        } else {
-          mapKey = value;
-        }
-        valueToIndex.set(mapKey, nb);
-        nb++; // Always increment by 1 first
-
-        // Apply Tcl's property-specific logic
-        if (info.type === "numeric" || info.type === "string") {
-          // No additional increment for numeric/string types
-        } else {
-          // For other types (mcp, enumList), increment by length if not "0"
-          if (value !== 0 && value !== "0") {
-            const length = Array.isArray(value) ? value.length : 1;
-            nb += length;
-          }
-        }
-      }
-
-      const atomIndices = Object.values(ranges).map((val) => {
-        let mapKey;
-        if (Array.isArray(val)) {
-          mapKey =
-            info.type === "enumList" ? val.join(" ") : val.map(toHex).join(" ");
-        } else {
-          mapKey = val;
-        }
-        return valueToIndex.get(mapKey);
-      });
-      const valuesStr = formatUcdValues(atomIndices);
-
-      // Determine value type based on maximum index value (like Tcl does)
-      let valueType;
-      const maxIndex = Math.max(...Array.from(valueToIndex.values()));
-
-      if (info.type === "numeric") {
-        valueType = uniqueValues.length > 127 ? "short" : "char";
-      } else if (info.type === "enumList") {
-        // For enumList, type should be based on maximum index value
-        // Since enumList can have compound values that increment nb by their length,
-        // the max index can be much larger than the number of unique values
-        valueType = maxIndex > 255 ? "short" : "char";
-      } else if (info.type === "mcp") {
-        // MCP properties typically use short for the indices
-        valueType = "short";
-      } else {
-        valueType = uniqueValues.length > 127 ? "short" : "char";
-      }
-
-      const atomContext = { ...context, values: valuesStr, valueType };
-      implContent += implTemplates.valueAtomVar(atomContext) + "\n";
-
-      // Generate atom array
-      const atomTemplateName =
-        info.type === "enumList" ? "atomEnumVar" : "atomVar";
-      if (implTemplates[atomTemplateName]) {
-        let atomsStr = "";
-        let atomType = "char *";
-
-        if (info.type === "numeric" || info.type === "string") {
-          atomType = "char * const";
-          atomsStr = formatArrayValues(
-            uniqueValues.map((val) => `"${val}"`),
-            8
-          );
-        } else if (info.type === "enumList") {
-          // For enumList atoms, type is based on underlying enum count, not value indices
-          const elementProperty = info.enumType;
-          const nbEnumValues = elementProperty === "sc" ? 157 : 256; // SC enum has 157 values
-          const enumValueType =
-            nbEnumValues < 256
-              ? "char"
-              : nbEnumValues < 65536
-              ? "short"
-              : "int";
-          atomType = `unsigned ${enumValueType}`;
-
-          // Handle enum list atoms - build flat array like Tcl does (lines 460-478)
-          const flatElements = [];
-          for (const val of uniqueValues) {
-            if (Array.isArray(val)) {
-              // Add each individual enum constant for array values
-              for (const v of val) {
-                flatElements.push(
-                  `COATL_UCD_${info.enumType?.toUpperCase()}_${v.toUpperCase()}`
-                );
-              }
-            } else {
-              // Add single enum constant for string values
-              flatElements.push(
-                `COATL_UCD_${info.enumType?.toUpperCase()}_${val.toUpperCase()}`
-              );
-            }
-            // Always add terminator after each complete value
-            flatElements.push("0");
-          }
-          atomsStr = formatArrayValues(flatElements, 4);
-        } else if (info.type === "mcp") {
-          atomType = "int";
-          // Handle MCP atoms - build flat array of individual elements like Tcl does
-          const flatElements = [];
-          for (const val of uniqueValues) {
-            if (Array.isArray(val)) {
-              // Array elements are codepoints - convert to hex
-              for (const v of val) {
-                if (v < 0) {
-                  flatElements.push(v); // Negative numbers stay decimal
-                } else {
-                  flatElements.push(toHex(v));
-                }
-              }
-            } else if (val !== 0) {
-              // Single values are indices/small integers - keep decimal (negative or positive)
-              flatElements.push(val);
-            }
-            // Always add terminator
-            flatElements.push(0);
-          }
-          atomsStr = formatArrayValues(flatElements, 16);
-        }
-
-        const atomVarContext = {
-          ...context,
-          atoms: atomsStr,
-          atomType,
-          valueType,
-        };
-
-        // Add ElementProperty context for enumList atoms (needed for @see Coatl_Ucd_${ElementProperty} comment)
-        if (info.type === "enumList") {
-          const elementProperty = info.enumType;
-          const ElementProperty = capitalize(elementProperty);
-          const ELEMENT_PROPERTY = elementProperty.toUpperCase();
-
-          // Override valueType for enumList atoms (template uses ${valueType})
-          const nbEnumValues = elementProperty === "sc" ? 157 : 256;
-          const enumValueType =
-            nbEnumValues < 256
-              ? "char"
-              : nbEnumValues < 65536
-              ? "short"
-              : "int";
-
-          atomVarContext.elementProperty = elementProperty;
-          atomVarContext.ElementProperty = ElementProperty;
-          atomVarContext.ELEMENT_PROPERTY = ELEMENT_PROPERTY;
-          atomVarContext.valueType = enumValueType; // Override for template
-        }
-
-        implContent += implTemplates[atomTemplateName](atomVarContext) + "\n";
-      }
-    }
-  }
-
-  implContent += implTemplates.ucdCompiledDataGroupEnd({}) + "\n";
-
-  // Generate UCD Property Accessors section
-  implContent += implTemplates.ucdPropertyAccessorsGroupBegin({}) + "\n";
-
-  // Generate accessor functions for each property
-  for (const [property, info] of Object.entries(properties)) {
-    if (!info || ["deprecated", "name"].includes(info.type)) continue;
-
-    const Property = capitalize(property);
-    const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
-
-    const type = info.type;
-    const templateName = `propertyAccessor_${type}`;
-
-    if (implTemplates[templateName]) {
-      const context = { property, Property, PROPERTY, padding };
-
-      // Add additional context for specific types
-      if (type === "enumList") {
-        const elementProperty = info.enumType;
-        const ElementProperty = capitalize(elementProperty);
-        const ELEMENT_PROPERTY = elementProperty.toUpperCase();
-
-        const nbValues = properties[elementProperty]?.values?.length || 0;
-        const valueType =
-          nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
-
-        context.elementProperty = elementProperty;
-        context.ElementProperty = ElementProperty;
-        context.ELEMENT_PROPERTY = ELEMENT_PROPERTY;
-        context.valueType = valueType;
-      }
-
-      implContent += implTemplates[templateName](context) + "\n";
-    }
-  }
-
-  implContent += implTemplates.ucdPropertyAccessorsGroupEnd({}) + "\n";
-  implContent += implTemplates.footer({}) + "\n";
-
+  const implTemplate = readFileSync("./coatlUcd.tmpl.ejs.c").toString();
+  const implContent = ejs.render(implTemplate, {
+    properties,
+    propertyValues,
+    processRangeValues,
+    formatArrayValues,
+    toConstant,
+    toHex,
+    capitalize,
+  });
   writeFileSync(join(outroot, "coatlUcd.c"), implContent);
 
   ///////////////////////////////////////////////////////////////////////////

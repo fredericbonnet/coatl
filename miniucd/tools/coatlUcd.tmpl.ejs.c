@@ -1,12 +1,10 @@
-import ejs from "ejs";
-
-export const header = ejs.compile(`/**
+/**
  * @file coatlUcd.c
  *
  * This file implements Unicode character property data and accessors.
  *
  * It is automatically generated from the Unicode Character Database (UCD) using
- * the file \`coatlUcd.tcl\`; Do not modify.
+ * the file `coatlUcd.tcl`; Do not modify.
  */
 
 #include "../include/coatl.h"
@@ -17,23 +15,22 @@ export const header = ejs.compile(`/**
  * Prototypes for functions used only in this file.
  */
 
-/*! \\cond IGNORE */
+/*! \cond IGNORE */
 static int              GetRange(Col_Char c, const Col_Char *ranges,
                             int nbRanges);
-/*! \\endcond *//* IGNORE */
-`);
+/*! \endcond *//* IGNORE */
 
-export const ucdCompiledDataGroupBegin = ejs.compile(`
+
 /*
 ===========================================================================*//*!
-\\defgroup ucd Unicode Character Database
-\\ingroup unicode
-\\{*//*==========================================================================
+\defgroup ucd Unicode Character Database
+\ingroup unicode
+\{*//*==========================================================================
 */
 
 /*
 ===========================================================================*//*!
-\\internal \\defgroup ucd_data Compiled UCD Data
+\internal \defgroup ucd_data Compiled UCD Data
 
 Statically compiled Unicode Character Database (UCD).
 
@@ -58,35 +55,64 @@ a combination of techniques:
 That way, all but the name properties are statically defined in the library
 without too much overhead. By comparison the uncompressed textual version of the
 UCD weighs around 15MB, and the grouped XML version around 40MB.
-\\{*//*==========================================================================
+\{*//*==========================================================================
 */
 
 /** @beginprivate @cond PRIVATE */
-`);
 
-export const rangeVar = ejs.compile(`/**
+<%
+  // At this point we have per-property ranges of values, now output C file.
+  // For each property we output two C arrays:
+  //
+  //  - First one is used for indexing; it gives the first codepoint in a
+  //    contiguous range of values (omitting the first entry which is always zero).
+  //    This array is binary-searched during lookup until we find the range
+  //    containing a given codepoint.
+  //  - Second one is used for values. The index computed during lookup in the
+  //    first array gives the index in this second array (1 is added for the
+  //    missing first entry).
+  //  - If the value type is enumerated, values are directly stored in the second
+  //    array. Otherwise, the latter stores an index to a third array containing
+  //    the set of unique values. This can be a C string or the first element in
+  //    a list (usually zero-terminated, depending on the type).
+  //
+  // The code always chooses the shortest integral type for indices & value storage
+  // (e.g. char for values < 256).
+
+  for (const [property, info] of Object.entries(properties)) {
+    if (["deprecated", "name"].includes(info.type)) continue;
+
+    const rangeValues = propertyValues[property];
+
+    const Property = capitalize(property);
+    const PROPERTY = property.toUpperCase();
+    const padding = " ".repeat(Math.max(0, 6 - property.length));
+
+    //
+    // Range array
+    //
+
+    const ranges = Object.keys(rangeValues).filter((cp) => parseInt(cp) !== 0);
+    const nbRanges = ranges.length + 1;
+%>/**
  * Codepoint ranges of values for UCD property '**<%-property%>**'.
  *
  * Automatically generated from the UCD.
- *
- * @see ucdValues_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
- */
-static const Col_Char ucdRanges_<%-property%>[] = {<%-ranges%>};
-`);
-
-export const rangeBooleanVar = ejs.compile(`/**
- * Codepoint ranges of values for UCD property '**<%-property%>**'.
- *
- * Automatically generated from the UCD.
- *
+ *<%
+    if (info.type === "boolean") {
+%>
  * @see UCD_VALUE_0_<%-PROPERTY%>
- * @see COATL_UCD_<%-PROPERTY%>
+<%
+    } else {
+%>
+ * @see ucdValues_<%-property%>
+<%
+    }
+%> * @see COATL_UCD_<%-PROPERTY%>
  */
-static const Col_Char ucdRanges_<%-property%>[] = {<%-ranges%>};
-`);
+static const Col_Char ucdRanges_<%-property%>[] = {<%-formatArrayValues(ranges)%>};
 
-export const nbRangeConstant = ejs.compile(`/**
+/**
  * Number of ranges of values for UCD property '**<%-property%>**'.
  *
  * Automatically generated from the UCD.
@@ -95,9 +121,19 @@ export const nbRangeConstant = ejs.compile(`/**
  * @see COATL_UCD_<%-PROPERTY%>
  */
 #define UCD_NBRANGES_<%-PROPERTY%><%-padding%> <%-nbRanges%>
-`);
 
-export const valueBooleanVar = ejs.compile(`/**
+<%
+    //
+    // Value array.
+    //
+    
+    switch (info.type) {
+      case "boolean": {
+        // Boolean property, only store first value as consecutive ranges have
+        // alternating values
+        const rawValue = rangeValues["0x0000"] || 0;
+        const value0 = rawValue === "Y" || rawValue === 1 ? 1 : 0;
+%>/**
  * Value of first range for UCD property '**<%-property%>**'.
  *
  * This property is boolean, so storing the first value is sufficient as
@@ -109,9 +145,34 @@ export const valueBooleanVar = ejs.compile(`/**
  * @see COATL_UCD_<%-PROPERTY%>
  */
 #define UCD_VALUE_0_<%-PROPERTY%><%-padding%>  <%-value0%>
-`);
+<%
+        break;
+      }
 
-export const valueCpVar = ejs.compile(`/**
+      case "enum": {
+        // Enumerated values.
+        const values = Object.values(rangeValues);
+        const enumValues = values.map(value => 
+          `COATL_UCD_${PROPERTY}_${toConstant(value)}`
+        );
+%>/**
+ * Per-range values for UCD property '**<%-property%>**'.
+ *
+ * Automatically generated from the UCD.
+ *
+ * @see ucdRanges_<%-property%>
+ * @see COATL_UCD_<%-PROPERTY%>
+ * @see Coatl_Ucd_<%-Property%>
+ */
+static const Coatl_Ucd_<%-Property%> ucdValues_<%-property%>[] = {<%-formatArrayValues(enumValues, 4)%>};
+<%
+        break;
+      }
+
+      case "cp": {
+        // Codepoint offset values.
+        const values = Object.values(rangeValues);
+%>/**
  * Per-range values for UCD property '**<%-property%>**'.
  *
  * This property is single-codepoint, stored as offsets from the codepoint
@@ -122,24 +183,26 @@ export const valueCpVar = ejs.compile(`/**
  * @see ucdRanges_<%-property%>
  * @see COATL_UCD_<%-PROPERTY%>
  */
-static const Col_Char ucdValues_<%-property%>[] = {<%-values%>};
-`);
+static const Col_Char ucdValues_<%-property%>[] = {<%-formatArrayValues(values, 16)%>};
+<%
+        break;
+      }
 
-export const valueEnumVar = ejs.compile(`/**
- * Per-range values for UCD property '**<%-property%>**'.
- *
- * Automatically generated from the UCD.
- *
- * @see ucdRanges_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_Ucd_<%-Property%>
- */
-static const Coatl_Ucd_<%-Property%> ucdValues_<%-property%>[] = {<%-values%>};
-`);
-
-export const enumValue = ejs.compile(`COATL_UCD_<%-PROPERTY%>_<%-VALUE%>`);
-
-export const valueAtomVar = ejs.compile(`/**
+      case "numeric":
+      case "string":
+      case "mcp":
+      case "enumList": {
+        // Value array contains indices to an atom array storing unique values.
+        // Note: numeric properties are stored as strings.
+        const values = Object.values(rangeValues);
+        const [indices, uniqueValues] = processRangeValues(values, info.type);
+        const valueType =
+          indices.length < 256
+            ? "char"
+            : indices.length < 65536
+            ? "short"
+            : "int";
+%>/**
  * Per-range atom indices for UCD property '**<%-property%>**'.
  *
  * This array stores the index of the value in the atom array for each range. 
@@ -151,42 +214,98 @@ export const valueAtomVar = ejs.compile(`/**
  * @see ucdAtoms_<%-property%>
  * @see COATL_UCD_<%-PROPERTY%>
  */
-static const unsigned <%-valueType%> ucdValues_<%-property%>[] = {<%-values%>};
-`);
+static const unsigned <%-valueType%> ucdValues_<%-property%>[] = {<%-formatArrayValues(indices, 16)%>};
 
-export const atomVar = ejs.compile(`/**
+/**
  * Atoms for UCD property '**<%-property%>**'.
  *
  * Automatically generated from the UCD.
  *
  * @see ucdValues_<%-property%>
  * @see COATL_UCD_<%-PROPERTY%>
+<%
+        switch (info.type) {
+          case "numeric":
+          case "string":
+            // Strings.
+%> */
+static const char * const ucdAtoms_<%-property%>[] = {<%-formatArrayValues(
+  uniqueValues.map(
+    atom => 
+    `"${atom.replace(/[\\"]/g, "\$&")}"`
+  ), 8)
+%>};
+<%      
+            break;
+
+          case "mcp": {
+            // NUL-terminated codepoint lists.
+            // - For length=0, zero.
+            // - For length=1, offset then zero.
+            // - For length>1, zero-terminated list of codepoint.
+            const atoms = [];
+            for (const value of uniqueValues) {
+              if (value !== 0 && value !== "0") {
+                // Values.
+                if (Array.isArray(value)) {
+                  atoms.push(...value.map(toHex));
+                } else {
+                  atoms.push(value);
+                }
+              }
+      
+              // Terminator.
+              atoms.push(0);
+            }
+%> */
+static const int ucdAtoms_<%-property%>[] = {<%-formatArrayValues(atoms, 16)%>};
+<%
+            break;
+          }
+
+          case "enumList":{
+            // Zero-terminated list of enum values.
+            const elementProperty = info.enumType;
+            const ElementProperty = capitalize(elementProperty);
+            const ELEMENT_PROPERTY = elementProperty.toUpperCase();
+            const nbValues = properties[elementProperty].values.length;
+            const valueType =
+              nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
+            const atomType = `unsigned ${valueType}`;
+            const atoms = [];
+            for (const value of uniqueValues) {
+              if (Array.isArray(value)) {
+                atoms.push(...value);
+              } else {
+                atoms.push(value);
+              }
+
+              // Terminator.
+              atoms.push(0);
+            }
+%> * @see Coatl_Ucd_<%-ElementProperty%>
  */
-static const <%-atomType%> ucdAtoms_<%-property%>[] = {<%-atoms%>};
-`);
+static const unsigned <%-valueType%> ucdAtoms_<%-property%>[] = {<%-formatArrayValues(
+  atoms.map(
+    atom =>
+    atom === 0 ? 0 : `COATL_UCD_${ELEMENT_PROPERTY}_${toConstant(atom)}`
+  ), 4)
+%>};
+<%      
+            break;
+          }
+        }
+        break;
+      }
+    }
+%>
+<%      
+  }
+%>/** @endcond @endprivate */
 
-export const atomEnumVar = ejs.compile(`/**
- * Atoms for UCD property '**<%-property%>**'.
- *
- * Automatically generated from the UCD.
- *
- * @see ucdValues_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_Ucd_<%-ElementProperty%>
- */
-static const unsigned <%-valueType%> ucdAtoms_<%-property%>[] = {<%-atoms%>};
-`);
+/* End of Compiled UCD Data *//*!\}*/
 
-export const atomEnumValue = ejs.compile(
-  `COATL_UCD_<%-ELEMENT_PROPERTY%>_<%-ENUM_VALUE%>`
-);
 
-export const ucdCompiledDataGroupEnd = ejs.compile(`/** @endcond @endprivate */
-
-/* End of Compiled UCD Data *//*!\\}*/
-`);
-
-export const ucdPropertyAccessorsGroupBegin = ejs.compile(`
 /*******************************************************************************
  * UCD Property Accessors
  ******************************************************************************/
@@ -216,11 +335,24 @@ GetRange(
 }
 
 /** @endcond @endprivate */
-`);
+<%
+  //
+  // Now generate accessors for all known properties
+  //
 
-export const propertyAccessor_boolean = ejs.compile(`/**
+  for (const [property, info] of Object.entries(properties)) {
+    if (!info || ["deprecated", "name"].includes(info.type)) continue;
+
+    const Property = capitalize(property);
+    const PROPERTY = property.toUpperCase();
+    const padding = " ".repeat(Math.max(0, 6 - property.length));
+%>
+/**
  * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+ *<%
+    switch (info.type) {
+      case "boolean":
+%>
  * @return Value of UCD property '**<%-property%>**'.
  *
  * @see COATL_UCD_<%-PROPERTY%>
@@ -233,11 +365,11 @@ Coatl_GetUcdProperty_<%-Property%>(
         ? !UCD_VALUE_0_<%-PROPERTY%>
         : UCD_VALUE_0_<%-PROPERTY%>;
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_enum = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "enum":
+%>
  * @return Value of UCD property '**<%-property%>**'.
  *
  * @see COATL_UCD_<%-PROPERTY%>
@@ -249,11 +381,11 @@ Coatl_GetUcdProperty_<%-Property%>(
 {
     return ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)];
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_cp = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "cp":
+%>
  * @return Value of UCD property '**<%-property%>**'.
  *
  * @see COATL_UCD_<%-PROPERTY%>
@@ -264,11 +396,11 @@ Coatl_GetUcdProperty_<%-Property%>(
 {
     return c+ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)];
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_numeric = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "numeric":
+%>
  * @return Value of UCD property '**<%-property%>**'.
  *
  * @see COATL_UCD_<%-PROPERTY%>
@@ -279,11 +411,11 @@ Coatl_GetUcdProperty_<%-Property%>(
 {
     return ucdAtoms_<%-property%>[ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)]];
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_string = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "string":
+%>
  * @return Value of UCD property '**<%-property%>**'.
  *
  * @see COATL_UCD_<%-PROPERTY%>
@@ -294,11 +426,11 @@ Coatl_GetUcdProperty_<%-Property%>(
 {
     return ucdAtoms_<%-property%>[ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)]];
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_mcp = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "mcp":
+%>
  * @return Beginning of value list for UCD property '**<%-property%>**'.
  *
  * If list length is 1, the first entry gives the offset from the input
@@ -320,11 +452,15 @@ Coatl_GetUcdProperty_<%-Property%>(
     *lengthPtr = last-first;
     return first;
 }
-`);
+<%
+        break;
 
-export const propertyAccessor_enumList = ejs.compile(`/**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
- *
+      case "enumList":
+        const elementProperty = info.enumType;
+        const ElementProperty = capitalize(elementProperty);
+        const nbValues = properties[elementProperty]?.values?.length || 0;
+        const valueType = nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
+%>
  * @return Beginning of value list for UCD property '**<%-property%>**'.
  *
  * Entries can be safely cast to #Coatl_Ucd_<%-ElementProperty%>.
@@ -346,11 +482,11 @@ Coatl_GetUcdProperty_<%-Property%>(
     *lengthPtr = last-first;
     return first;
 }
-`);
+<%
+        break;
+    }
+  }
+%>
+/* End of UCD Property Accessors */
 
-export const ucdPropertyAccessorsGroupEnd =
-  ejs.compile(`/* End of UCD Property Accessors */
-
-/* End of Unicode Character Database *//*!\\}*/`);
-
-export const footer = ejs.compile(``);
+/* End of Unicode Character Database *//*!\}*/

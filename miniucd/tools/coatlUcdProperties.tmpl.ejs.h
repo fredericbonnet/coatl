@@ -29,11 +29,14 @@
  * Names are automatically generated from the UCD file `PropertyAliases.txt`.
  */
 typedef enum Coatl_UcdProperty {<%
+  // Generate comments & code.
+
   let number = 0;
   for (const [property, info] of Object.entries(properties)) {
     if (info.type === "deprecated") continue;
 
     number++;
+
     const PROPERTY = property.toUpperCase();
     const aliases = propertyAliases[property];
 %>
@@ -61,9 +64,8 @@ typedef enum Coatl_UcdProperty {<%
 #define COATL_UCD_NBPROPERTIES  <%- number %>
 
 <%
-  function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  }
+  // Generate comments & code.
+
   for (const [property, info] of Object.entries(properties)) {
     if (info.type !== "enum" || !info.values) continue;
 
@@ -87,15 +89,9 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
       const ALIASES = [];
 
       for (const alias of valueAliases) {
-        const ALIAS = alias.toUpperCase().replace(/[.\-]/g, "_");
-
-        // Deduplicate both aliases and ALIASES arrays
-        if (!aliases.includes(alias)) {
+        const ALIAS = toConstant(alias);
           aliases.push(alias);
-        }
-        if (!ALIASES.includes(ALIAS)) {
-          ALIASES.push(ALIAS);
-        }
+        if (!ALIASES.includes(ALIAS)) {ALIASES.push(ALIAS);}
       }
       
       const VALUE = ALIASES[0] || "";
