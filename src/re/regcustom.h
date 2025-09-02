@@ -31,6 +31,8 @@
  */
 
 #include "regex.h"
+
+#define MiniUCD_Char Col_Char
 #include "../../miniucd/miniucd.h"
 
 /*
@@ -145,9 +147,9 @@ typedef const chr *rchr;	/* Reference to chr. */
  */
 
 #define	iscalnum(x)	(iscalpha(x) || iscdigit(x))
-#define	iscalpha(x)	Coatl_GetUcdProperty_Alpha(x)
-#define	iscdigit(x)	(Coatl_GetUcdProperty_Gc(x)==COATL_UCD_GC_DECIMAL_NUMBER)
-#define	iscspace(x)	Coatl_GetUcdProperty_WSpace(x)
+#define	iscalpha(x)	MiniUCD_GetProperty_Alpha(x)
+#define	iscdigit(x)	(MiniUCD_GetProperty_Gc(x)==MINIUCD_GC_DECIMAL_NUMBER)
+#define	iscspace(x)	MiniUCD_GetProperty_WSpace(x)
 
 /*
  * Name the external functions.

@@ -13,9 +13,8 @@ PICOTEST_SUITE(testUnicode, testUnicodeCharacterDatabase,
                testCaseMappingAndFolding);
 
 /* Unicode Character Database */
+#define MiniUCD_Char Col_Char
 #define MINIUCD_IMPLEMENTATION
-#undef EXTERN
-#define EXTERN static
 #include "../miniucd/miniucd.h"
 
 PICOTEST_SUITE(testUnicodeCharacterDatabase, testUcdNumericProperties,
@@ -86,13 +85,13 @@ checkEnumListPropertyMultiple(const unsigned char *(*proc)(Col_Char, size_t *),
 
 PICOTEST_SUITE(testUcdNumericProperties, testUcdPropertyNv);
 PICOTEST_CASE(testUcdPropertyNv, colibriFixture) {
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, '$', "NaN");
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, '0', "0");
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, '1', "1");
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, '9', "9");
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, 0xBD, "1/2");    /* ½ */
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, 0x0D5C, "1/10"); /* ൜ */
-    checkNumericProperty(Coatl_GetUcdProperty_Nv, 'a', "NaN");
+    checkNumericProperty(MiniUCD_GetProperty_Nv, '$', "NaN");
+    checkNumericProperty(MiniUCD_GetProperty_Nv, '0', "0");
+    checkNumericProperty(MiniUCD_GetProperty_Nv, '1', "1");
+    checkNumericProperty(MiniUCD_GetProperty_Nv, '9', "9");
+    checkNumericProperty(MiniUCD_GetProperty_Nv, 0xBD, "1/2");    /* ½ */
+    checkNumericProperty(MiniUCD_GetProperty_Nv, 0x0D5C, "1/10"); /* ൜ */
+    checkNumericProperty(MiniUCD_GetProperty_Nv, 'a', "NaN");
 }
 
 PICOTEST_SUITE(testUcdStringProperties, testUcdPropertyCf, testUcdPropertyDm,
@@ -100,179 +99,162 @@ PICOTEST_SUITE(testUcdStringProperties, testUcdPropertyCf, testUcdPropertyDm,
                testUcdPropertySlc, testUcdPropertyStc, testUcdPropertySuc,
                testUcdPropertyTc, testUcdPropertyUc);
 PICOTEST_CASE(testUcdPropertyCf, colibriFixture) {
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Cf, '0');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Cf, 'A', 'a');
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Cf, 'b');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Cf, 0xB5, 0x03BC); /* µ -> μ */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Cf, 0xDF,
-                             L"ss"); /* ß -> ss */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Cf, 0xFB04,
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Cf, '0');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Cf, 'A', 'a');
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Cf, 'b');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Cf, 0xB5, 0x03BC);  /* µ -> μ */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Cf, 0xDF, L"ss"); /* ß -> ss */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Cf, 0xFB04,
                              L"ffl"); /* ﬄ -> ffl */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Cf, 0x0533,
-                           0x0563); /* Գ -> գ */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Cf, 0x1FFC,
+    checkMcpPropertySingle(MiniUCD_GetProperty_Cf, 0x0533, 0x0563); /* Գ -> գ */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Cf, 0x1FFC,
                              L"\u03C9\u03B9"); /* ῼ -> ωι */
 }
 PICOTEST_CASE(testUcdPropertyDm, colibriFixture) {
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, '$');
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 'A');
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 'b');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Dm, 0xB5, 0x03BC); /* µ -> μ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Dm, 0x2460, '1');  /* ① -> 1 */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Dm, 0xFB03,
-                             L"ffi");                          /* ﬃ -> ffi */
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Dm, 0x0533); /* Գ */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Dm, 0x1FFC,
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Dm, '$');
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Dm, 'A');
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Dm, 'b');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Dm, 0xB5, 0x03BC); /* µ -> μ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Dm, 0x2460, '1');  /* ① -> 1 */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Dm, 0xFB03,
+                             L"ffi");                         /* ﬃ -> ffi */
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Dm, 0x0533); /* Գ */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Dm, 0x1FFC,
                              L"\u03A9\u0345"); /* ῼ -> Ω◌ͅ */
 }
 PICOTEST_CASE(testUcdPropertyLc, colibriFixture) {
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Lc, '&');
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Lc, 'a');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Lc, 'B', 'b');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Lc, 0x03A3,
-                           0x03C3); /* Σ -> σ */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Lc, 0x0130,
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Lc, '&');
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Lc, 'a');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Lc, 'B', 'b');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Lc, 0x03A3, 0x03C3); /* Σ -> σ */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Lc, 0x0130,
                              L"i\u0307"); /* İ -> i◌̇  */
 }
 PICOTEST_CASE(testUcdPropertyNFKC_CF, colibriFixture) {
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_NFKC_CF, 'c');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_NFKC_CF, 'D', 'd');
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_NFKC_CF, 0xBC,
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_NFKC_CF, 'c');
+    checkMcpPropertySingle(MiniUCD_GetProperty_NFKC_CF, 'D', 'd');
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_NFKC_CF, 0xBC,
                              L"1\u20444"); /* ¼ -> 1⁄4 */
 }
 PICOTEST_CASE(testUcdPropertyScf, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Scf, 'E', 'e');
-    checkCpProperty(Coatl_GetUcdProperty_Scf, 'f', 'f');
-    checkCpProperty(Coatl_GetUcdProperty_Scf, 0xB5, 0x03BC);   /* µ -> μ */
-    checkCpProperty(Coatl_GetUcdProperty_Scf, 0xDF, 0xDF);     /* ß */
-    checkCpProperty(Coatl_GetUcdProperty_Scf, 0xFB04, 0xFB04); /* ﬄ */
+    checkCpProperty(MiniUCD_GetProperty_Scf, 'E', 'e');
+    checkCpProperty(MiniUCD_GetProperty_Scf, 'f', 'f');
+    checkCpProperty(MiniUCD_GetProperty_Scf, 0xB5, 0x03BC);   /* µ -> μ */
+    checkCpProperty(MiniUCD_GetProperty_Scf, 0xDF, 0xDF);     /* ß */
+    checkCpProperty(MiniUCD_GetProperty_Scf, 0xFB04, 0xFB04); /* ﬄ */
 }
 PICOTEST_CASE(testUcdPropertySlc, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 'g', 'g');
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 'H', 'h');
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0xC0, 0xE0);     /* À -> à */
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0xDF, 0xDF);     /* ß */
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0x0104, 0x0105); /* Ą -> ą */
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0x0240, 0x0240); /* ɀ */
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0x03AB, 0x03CB); /* Ϋ -> ϋ */
-    checkCpProperty(Coatl_GetUcdProperty_Slc, 0x2CF2, 0x2CF3); /* Ⳳ -> ⳳ */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 'g', 'g');
+    checkCpProperty(MiniUCD_GetProperty_Slc, 'H', 'h');
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0xC0, 0xE0);     /* À -> à */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0xDF, 0xDF);     /* ß */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0x0104, 0x0105); /* Ą -> ą */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0x0240, 0x0240); /* ɀ */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0x03AB, 0x03CB); /* Ϋ -> ϋ */
+    checkCpProperty(MiniUCD_GetProperty_Slc, 0x2CF2, 0x2CF3); /* Ⳳ -> ⳳ */
 }
 PICOTEST_CASE(testUcdPropertyStc, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 'i', 'I');
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 'J', 'J');
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 0xB5, 0x039C);   /* µ -> Μ */
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 0xDF, 0xDF);     /* ß */
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 0x0133, 0x0132); /* ĳ -> Ĳ */
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 0x01C7, 0x01C8); /* Ǉ -> ǈ */
-    checkCpProperty(Coatl_GetUcdProperty_Stc, 0x01C9, 0x01C8); /* ǉ -> ǈ */
+    checkCpProperty(MiniUCD_GetProperty_Stc, 'i', 'I');
+    checkCpProperty(MiniUCD_GetProperty_Stc, 'J', 'J');
+    checkCpProperty(MiniUCD_GetProperty_Stc, 0xB5, 0x039C);   /* µ -> Μ */
+    checkCpProperty(MiniUCD_GetProperty_Stc, 0xDF, 0xDF);     /* ß */
+    checkCpProperty(MiniUCD_GetProperty_Stc, 0x0133, 0x0132); /* ĳ -> Ĳ */
+    checkCpProperty(MiniUCD_GetProperty_Stc, 0x01C7, 0x01C8); /* Ǉ -> ǈ */
+    checkCpProperty(MiniUCD_GetProperty_Stc, 0x01C9, 0x01C8); /* ǉ -> ǈ */
 }
 PICOTEST_CASE(testUcdPropertySuc, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 'k', 'K');
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 'l', 'L');
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 0xDF, 0xDF);     /* ß */
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 0x03BC, 0x039C); /* μ -> Μ */
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 0x0133, 0x0132); /* ĳ -> Ĳ */
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 0x01C9, 0x01C7); /* ǉ -> Ǉ */
-    checkCpProperty(Coatl_GetUcdProperty_Suc, 0x01C8, 0x01C7); /* ǈ -> Ǉ */
+    checkCpProperty(MiniUCD_GetProperty_Suc, 'k', 'K');
+    checkCpProperty(MiniUCD_GetProperty_Suc, 'l', 'L');
+    checkCpProperty(MiniUCD_GetProperty_Suc, 0xDF, 0xDF);     /* ß */
+    checkCpProperty(MiniUCD_GetProperty_Suc, 0x03BC, 0x039C); /* μ -> Μ */
+    checkCpProperty(MiniUCD_GetProperty_Suc, 0x0133, 0x0132); /* ĳ -> Ĳ */
+    checkCpProperty(MiniUCD_GetProperty_Suc, 0x01C9, 0x01C7); /* ǉ -> Ǉ */
+    checkCpProperty(MiniUCD_GetProperty_Suc, 0x01C8, 0x01C7); /* ǈ -> Ǉ */
 }
 PICOTEST_CASE(testUcdPropertyTc, colibriFixture) {
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Tc, 'm', 'M');
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Tc, 'N');
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Tc, 0xDF,
-                             L"Ss"); /* ß -> Ss */
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Tc, 0x01F0,
+    checkMcpPropertySingle(MiniUCD_GetProperty_Tc, 'm', 'M');
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Tc, 'N');
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Tc, 0xDF, L"Ss"); /* ß -> Ss */
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Tc, 0x01F0,
                              L"J\u030C"); /* ǰ -> J◌̌  */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Tc, 0x03BC,
-                           0x039C); /* μ -> Μ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Tc, 0x0133,
-                           0x0132); /* ĳ -> Ĳ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Tc, 0x01C9,
-                           0x01C8);                            /* ǉ -> ǈ */
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Tc, 0x01C8); /* ǈ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Tc, 0x03BC, 0x039C); /* μ -> Μ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Tc, 0x0133, 0x0132); /* ĳ -> Ĳ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Tc, 0x01C9, 0x01C8); /* ǉ -> ǈ */
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Tc, 0x01C8);       /* ǈ */
 }
 PICOTEST_CASE(testUcdPropertyUc, colibriFixture) {
-    checkMcpPropertyIdentity(Coatl_GetUcdProperty_Uc, 'M');
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 'n', 'N');
-    checkMcpPropertyMultiple(Coatl_GetUcdProperty_Uc, 0xDF,
-                             L"SS"); /* ß -> SS */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 0x03BC,
-                           0x039C); /* μ -> Μ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 0x0133,
-                           0x0132); /* ĳ -> Ĳ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 0x01C9,
-                           0x01C7); /* ǉ -> Ǉ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 0x01C8,
-                           0x01C7); /* ǈ -> Ǉ */
-    checkMcpPropertySingle(Coatl_GetUcdProperty_Uc, 0x01C8,
-                           0x01C7); /* ǈ -> Ǉ */
+    checkMcpPropertyIdentity(MiniUCD_GetProperty_Uc, 'M');
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 'n', 'N');
+    checkMcpPropertyMultiple(MiniUCD_GetProperty_Uc, 0xDF, L"SS"); /* ß -> SS */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 0x03BC, 0x039C); /* μ -> Μ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 0x0133, 0x0132); /* ĳ -> Ĳ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 0x01C9, 0x01C7); /* ǉ -> Ǉ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 0x01C8, 0x01C7); /* ǈ -> Ǉ */
+    checkMcpPropertySingle(MiniUCD_GetProperty_Uc, 0x01C8, 0x01C7); /* ǈ -> Ǉ */
 }
 
 PICOTEST_SUITE(testUcdMiscellaneousProperties, testUcdPropertyBmg,
                testUcdPropertyBpb, testUcdPropertyScx);
 PICOTEST_CASE(testUcdPropertyBmg, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Bmg, 'A', 'A');
-    checkCpProperty(Coatl_GetUcdProperty_Bmg, '(', ')');
-    checkCpProperty(Coatl_GetUcdProperty_Bmg, ')', '(');
-    checkCpProperty(Coatl_GetUcdProperty_Bmg, 0xAB, 0xBB);     /* « -> » */
-    checkCpProperty(Coatl_GetUcdProperty_Bmg, 0x2208, 0x220B); /* ∈ -> ∋ */
+    checkCpProperty(MiniUCD_GetProperty_Bmg, 'A', 'A');
+    checkCpProperty(MiniUCD_GetProperty_Bmg, '(', ')');
+    checkCpProperty(MiniUCD_GetProperty_Bmg, ')', '(');
+    checkCpProperty(MiniUCD_GetProperty_Bmg, 0xAB, 0xBB);     /* « -> » */
+    checkCpProperty(MiniUCD_GetProperty_Bmg, 0x2208, 0x220B); /* ∈ -> ∋ */
 }
 PICOTEST_CASE(testUcdPropertyBpb, colibriFixture) {
-    checkCpProperty(Coatl_GetUcdProperty_Bpb, 'A', 'A');
-    checkCpProperty(Coatl_GetUcdProperty_Bpb, '(', ')');
-    checkCpProperty(Coatl_GetUcdProperty_Bpb, ')', '(');
-    checkCpProperty(Coatl_GetUcdProperty_Bpb, 0xAB, 0xAB);     /* « */
-    checkCpProperty(Coatl_GetUcdProperty_Bpb, 0x0F3A, 0x0F3B); /* ༺ -> ༻ */
+    checkCpProperty(MiniUCD_GetProperty_Bpb, 'A', 'A');
+    checkCpProperty(MiniUCD_GetProperty_Bpb, '(', ')');
+    checkCpProperty(MiniUCD_GetProperty_Bpb, ')', '(');
+    checkCpProperty(MiniUCD_GetProperty_Bpb, 0xAB, 0xAB);     /* « */
+    checkCpProperty(MiniUCD_GetProperty_Bpb, 0x0F3A, 0x0F3B); /* ༺ -> ༻ */
 }
 PICOTEST_CASE(testUcdPropertyScx, colibriFixture) {
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, '\t',
-                                COATL_UCD_SC_COMMON);
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, '!',
-                                COATL_UCD_SC_COMMON);
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, 'A',
-                                COATL_UCD_SC_LATIN);
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, 0xB5,
-                                COATL_UCD_SC_COMMON); /* µ */
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, 0x03BC,
-                                COATL_UCD_SC_GREEK); /* μ */
-    checkEnumListPropertySingle(Coatl_GetUcdProperty_Scx, 0x0F3A,
-                                COATL_UCD_SC_TIBETAN); /* ༺ */
-    checkEnumListPropertyMultiple(Coatl_GetUcdProperty_Scx, 0x0663,
-                                  COATL_UCD_SC_ARABIC, COATL_UCD_SC_YEZIDI,
-                                  COATL_UCD_SC_THAANA, NULL); /* ٣ */
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, '\t',
+                                MINIUCD_SC_COMMON);
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, '!',
+                                MINIUCD_SC_COMMON);
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, 'A', MINIUCD_SC_LATIN);
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, 0xB5,
+                                MINIUCD_SC_COMMON); /* µ */
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, 0x03BC,
+                                MINIUCD_SC_GREEK); /* μ */
+    checkEnumListPropertySingle(MiniUCD_GetProperty_Scx, 0x0F3A,
+                                MINIUCD_SC_TIBETAN); /* ༺ */
+    checkEnumListPropertyMultiple(MiniUCD_GetProperty_Scx, 0x0663,
+                                  MINIUCD_SC_ARABIC, MINIUCD_SC_YEZIDI,
+                                  MINIUCD_SC_THAANA, NULL); /* ٣ */
 }
 
 PICOTEST_SUITE(testUcdCatalogProperties, testUcdPropertyAge, testUcdPropertyBlk,
                testUcdPropertySc);
 PICOTEST_CASE(testUcdPropertyAge, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Age('A') == COATL_UCD_AGE_V1_1);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Age(0x0220) == COATL_UCD_AGE_V3_2);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Age(0x0221) == COATL_UCD_AGE_V4_0);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Age(0x08BE) == COATL_UCD_AGE_V13_0);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Age(0x0378) ==
-                    COATL_UCD_AGE_UNASSIGNED);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Age('A') == MINIUCD_AGE_V1_1);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Age(0x0220) == MINIUCD_AGE_V3_2);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Age(0x0221) == MINIUCD_AGE_V4_0);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Age(0x08BE) == MINIUCD_AGE_V13_0);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Age(0x0378) == MINIUCD_AGE_UNASSIGNED);
 }
 PICOTEST_CASE(testUcdPropertyBlk, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Blk('A') == COATL_UCD_BLK_ASCII);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Blk(' ') == COATL_UCD_BLK_ASCII);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Blk(0xE9) ==
-                    COATL_UCD_BLK_LATIN_1); /* é */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Blk(0xE9) ==
-                    COATL_UCD_BLK_LATIN_1); /* é */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Blk(0x0628) ==
-                    COATL_UCD_BLK_ARABIC); /* ب */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Blk('A') == MINIUCD_BLK_ASCII);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Blk(' ') == MINIUCD_BLK_ASCII);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Blk(0xE9) ==
+                    MINIUCD_BLK_LATIN_1); /* é */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Blk(0xE9) ==
+                    MINIUCD_BLK_LATIN_1); /* é */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Blk(0x0628) ==
+                    MINIUCD_BLK_ARABIC); /* ب */
 }
 PICOTEST_CASE(testUcdPropertySc, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc('\t') == COATL_UCD_SC_COMMON);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc('!') == COATL_UCD_SC_COMMON);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc('A') == COATL_UCD_SC_LATIN);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc(0xB5) ==
-                    COATL_UCD_SC_COMMON); /* µ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc(0x03BC) ==
-                    COATL_UCD_SC_GREEK); /* μ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc(0x0F3A) ==
-                    COATL_UCD_SC_TIBETAN); /* ༺ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Sc(0x0663) ==
-                    COATL_UCD_SC_ARABIC); /* ٣ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc('\t') == MINIUCD_SC_COMMON);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc('!') == MINIUCD_SC_COMMON);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc('A') == MINIUCD_SC_LATIN);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc(0xB5) == MINIUCD_SC_COMMON);  /* µ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc(0x03BC) == MINIUCD_SC_GREEK); /* μ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc(0x0F3A) ==
+                    MINIUCD_SC_TIBETAN); /* ༺ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Sc(0x0663) ==
+                    MINIUCD_SC_ARABIC); /* ٣ */
 }
 
 PICOTEST_SUITE(testUcdEnumeratedProperties, testUcdPropertyBc,
@@ -285,183 +267,172 @@ PICOTEST_SUITE(testUcdEnumeratedProperties, testUcdPropertyBc,
                testUcdPropertyNt, testUcdPropertySB, testUcdPropertyVo,
                testUcdPropertyWB);
 PICOTEST_CASE(testUcdPropertyBc, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bc(' ') == COATL_UCD_BC_WHITE_SPACE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bc('A') == COATL_UCD_BC_LEFT_TO_RIGHT);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bc(0x0629) ==
-                    COATL_UCD_BC_ARABIC_LETTER); /* ة */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bc(0x0663) ==
-                    COATL_UCD_BC_ARABIC_NUMBER); /* ٣ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bc(' ') == MINIUCD_BC_WHITE_SPACE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bc('A') == MINIUCD_BC_LEFT_TO_RIGHT);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bc(0x0629) ==
+                    MINIUCD_BC_ARABIC_LETTER); /* ة */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bc(0x0663) ==
+                    MINIUCD_BC_ARABIC_NUMBER); /* ٣ */
 }
 PICOTEST_CASE(testUcdPropertyBpt, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bpt('A') == COATL_UCD_BPT_NONE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bpt('(') == COATL_UCD_BPT_OPEN);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bpt(')') == COATL_UCD_BPT_CLOSE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bpt(0x169B) ==
-                    COATL_UCD_BPT_OPEN); /* ᚛ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bpt(0x169C) ==
-                    COATL_UCD_BPT_CLOSE); /* ᚜ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bpt('A') == MINIUCD_BPT_NONE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bpt('(') == MINIUCD_BPT_OPEN);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bpt(')') == MINIUCD_BPT_CLOSE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bpt(0x169B) ==
+                    MINIUCD_BPT_OPEN); /* ᚛ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bpt(0x169C) ==
+                    MINIUCD_BPT_CLOSE); /* ᚜ */
 }
 PICOTEST_CASE(testUcdPropertyCcc, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ccc('A') == COATL_UCD_CCC_0);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ccc(0x0303) ==
-                    COATL_UCD_CCC_ABOVE); /* ◌̃  */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ccc(0x0334) ==
-                    COATL_UCD_CCC_OVERLAY); /* ◌̴  */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ccc(0x0327) ==
-                    COATL_UCD_CCC_ATTACHED_BELOW); /* ◌̧  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ccc('A') == MINIUCD_CCC_0);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ccc(0x0303) ==
+                    MINIUCD_CCC_ABOVE); /* ◌̃  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ccc(0x0334) ==
+                    MINIUCD_CCC_OVERLAY); /* ◌̴  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ccc(0x0327) ==
+                    MINIUCD_CCC_ATTACHED_BELOW); /* ◌̧  */
 }
 PICOTEST_CASE(testUcdPropertyDt, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dt(' ') == COATL_UCD_DT_NONE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dt('A') == COATL_UCD_DT_NONE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dt(0xA0) == COATL_UCD_DT_NOBREAK);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dt(0xCF) ==
-                    COATL_UCD_DT_CANONICAL); /* Ï */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dt(0xBD) ==
-                    COATL_UCD_DT_FRACTION); /* ½ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dt(' ') == MINIUCD_DT_NONE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dt('A') == MINIUCD_DT_NONE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dt(0xA0) == MINIUCD_DT_NOBREAK);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dt(0xCF) ==
+                    MINIUCD_DT_CANONICAL); /* Ï */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dt(0xBD) ==
+                    MINIUCD_DT_FRACTION); /* ½ */
 }
 PICOTEST_CASE(testUcdPropertyEa, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ea('\t') == COATL_UCD_EA_NEUTRAL);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ea(' ') == COATL_UCD_EA_NARROW);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ea('A') == COATL_UCD_EA_NARROW);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ea(0x111A) ==
-                    COATL_UCD_EA_WIDE); /* ᄚ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ea(0xFFE6) ==
-                    COATL_UCD_EA_FULLWIDTH); /* ￦ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ea('\t') == MINIUCD_EA_NEUTRAL);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ea(' ') == MINIUCD_EA_NARROW);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ea('A') == MINIUCD_EA_NARROW);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ea(0x111A) == MINIUCD_EA_WIDE); /* ᄚ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ea(0xFFE6) ==
+                    MINIUCD_EA_FULLWIDTH); /* ￦ */
 }
 PICOTEST_CASE(testUcdPropertyGc, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc('\t') == COATL_UCD_GC_CONTROL);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc(' ') ==
-                    COATL_UCD_GC_SPACE_SEPARATOR);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc('!') ==
-                    COATL_UCD_GC_OTHER_PUNCTUATION);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc('A') ==
-                    COATL_UCD_GC_UPPERCASE_LETTER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc('b') ==
-                    COATL_UCD_GC_LOWERCASE_LETTER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc(0x01C8) ==
-                    COATL_UCD_GC_TITLECASE_LETTER); /* ǈ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gc(0x0378) == COATL_UCD_GC_UNASSIGNED);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc('\t') == MINIUCD_GC_CONTROL);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc(' ') == MINIUCD_GC_SPACE_SEPARATOR);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc('!') ==
+                    MINIUCD_GC_OTHER_PUNCTUATION);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc('A') == MINIUCD_GC_UPPERCASE_LETTER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc('b') == MINIUCD_GC_LOWERCASE_LETTER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc(0x01C8) ==
+                    MINIUCD_GC_TITLECASE_LETTER); /* ǈ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gc(0x0378) == MINIUCD_GC_UNASSIGNED);
 }
 PICOTEST_CASE(testUcdPropertyGCB, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_GCB('\b') == COATL_UCD_GCB_CONTROL);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_GCB('\n') == COATL_UCD_GCB_LF);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_GCB('\r') == COATL_UCD_GCB_CR);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_GCB(0x0300) ==
-                    COATL_UCD_GCB_EXTEND); /* ◌̀  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_GCB('\b') == MINIUCD_GCB_CONTROL);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_GCB('\n') == MINIUCD_GCB_LF);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_GCB('\r') == MINIUCD_GCB_CR);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_GCB(0x0300) ==
+                    MINIUCD_GCB_EXTEND); /* ◌̀  */
 }
 PICOTEST_CASE(testUcdPropertyHst, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hst('A') ==
-                    COATL_UCD_HST_NOT_APPLICABLE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hst(0x1163) ==
-                    COATL_UCD_HST_VOWEL_JAMO); /* ᅣ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hst(0x11AD) ==
-                    COATL_UCD_HST_TRAILING_JAMO); /* ᆭ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hst('A') == MINIUCD_HST_NOT_APPLICABLE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hst(0x1163) ==
+                    MINIUCD_HST_VOWEL_JAMO); /* ᅣ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hst(0x11AD) ==
+                    MINIUCD_HST_TRAILING_JAMO); /* ᆭ */
 }
 PICOTEST_CASE(testUcdPropertyInPC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InPC('A') == COATL_UCD_INPC_NA);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InPC(0x0900) ==
-                    COATL_UCD_INPC_TOP); /* ◌ऀ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InPC(0x10A01) ==
-                    COATL_UCD_INPC_OVERSTRUCK); /* ◌𐨁 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InPC('A') == MINIUCD_INPC_NA);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InPC(0x0900) ==
+                    MINIUCD_INPC_TOP); /* ◌ऀ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InPC(0x10A01) ==
+                    MINIUCD_INPC_OVERSTRUCK); /* ◌𐨁 */
 }
 PICOTEST_CASE(testUcdPropertyInSC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InSC('A') == COATL_UCD_INSC_OTHER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InSC('3') == COATL_UCD_INSC_NUMBER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InSC(0xA9D9) ==
-                    COATL_UCD_INSC_NUMBER); /* ꧙ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InSC('-') ==
-                    COATL_UCD_INSC_CONSONANT_PLACEHOLDER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_InSC(0x0905) ==
-                    COATL_UCD_INSC_VOWEL_INDEPENDENT); /* अ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InSC('A') == MINIUCD_INSC_OTHER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InSC('3') == MINIUCD_INSC_NUMBER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InSC(0xA9D9) ==
+                    MINIUCD_INSC_NUMBER); /* ꧙ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InSC('-') ==
+                    MINIUCD_INSC_CONSONANT_PLACEHOLDER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_InSC(0x0905) ==
+                    MINIUCD_INSC_VOWEL_INDEPENDENT); /* अ */
 }
 PICOTEST_CASE(testUcdPropertyJg, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Jg('A') ==
-                    COATL_UCD_JG_NO_JOINING_GROUP);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Jg(0x08AC) ==
-                    COATL_UCD_JG_ROHINGYA_YEH); /* ࢬ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Jg('A') == MINIUCD_JG_NO_JOINING_GROUP);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Jg(0x08AC) ==
+                    MINIUCD_JG_ROHINGYA_YEH); /* ࢬ */
 }
 PICOTEST_CASE(testUcdPropertyJt, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Jt('A') == COATL_UCD_JT_NON_JOINING);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Jt(0xAD) ==
-                    COATL_UCD_JT_TRANSPARENT); /* SOFT HYPHEN*/
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Jt(0x0629) ==
-                    COATL_UCD_JT_RIGHT_JOINING); /* ة */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Jt('A') == MINIUCD_JT_NON_JOINING);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Jt(0xAD) ==
+                    MINIUCD_JT_TRANSPARENT); /* SOFT HYPHEN*/
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Jt(0x0629) ==
+                    MINIUCD_JT_RIGHT_JOINING); /* ة */
 }
 PICOTEST_CASE(testUcdPropertyLb, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb('\t') == COATL_UCD_LB_BREAK_AFTER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb('\n') == COATL_UCD_LB_LINE_FEED);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb('\f') ==
-                    COATL_UCD_LB_MANDATORY_BREAK);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb('A') == COATL_UCD_LB_ALPHABETIC);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb(' ') == COATL_UCD_LB_SPACE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb(']') ==
-                    COATL_UCD_LB_CLOSE_PARENTHESIS);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lb(0x05D0) ==
-                    COATL_UCD_LB_HEBREW_LETTER); /* א */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb('\t') == MINIUCD_LB_BREAK_AFTER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb('\n') == MINIUCD_LB_LINE_FEED);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb('\f') == MINIUCD_LB_MANDATORY_BREAK);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb('A') == MINIUCD_LB_ALPHABETIC);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb(' ') == MINIUCD_LB_SPACE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb(']') ==
+                    MINIUCD_LB_CLOSE_PARENTHESIS);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lb(0x05D0) ==
+                    MINIUCD_LB_HEBREW_LETTER); /* א */
 }
 PICOTEST_CASE(testUcdPropertyNFC_QC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFC_QC('A') == COATL_UCD_NFC_QC_YES);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFC_QC(0x0958) ==
-                    COATL_UCD_NFC_QC_NO); /* क़ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFC_QC(0x0302) ==
-                    COATL_UCD_NFC_QC_MAYBE); /* ◌̂  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFC_QC('A') == MINIUCD_NFC_QC_YES);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFC_QC(0x0958) ==
+                    MINIUCD_NFC_QC_NO); /* क़ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFC_QC(0x0302) ==
+                    MINIUCD_NFC_QC_MAYBE); /* ◌̂  */
 }
 PICOTEST_CASE(testUcdPropertyNFD_QC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFD_QC('A') == COATL_UCD_NFD_QC_YES);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFD_QC(0x0958) ==
-                    COATL_UCD_NFD_QC_NO); /* क़ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFD_QC('A') == MINIUCD_NFD_QC_YES);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFD_QC(0x0958) ==
+                    MINIUCD_NFD_QC_NO); /* क़ */
 }
 PICOTEST_CASE(testUcdPropertyNFKC_QC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFKC_QC('A') == COATL_UCD_NFKC_QC_YES);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFKC_QC(0x0958) ==
-                    COATL_UCD_NFKC_QC_NO); /* क़ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFKC_QC(0x0302) ==
-                    COATL_UCD_NFKC_QC_MAYBE); /* ◌̂  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFKC_QC('A') == MINIUCD_NFKC_QC_YES);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFKC_QC(0x0958) ==
+                    MINIUCD_NFKC_QC_NO); /* क़ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFKC_QC(0x0302) ==
+                    MINIUCD_NFKC_QC_MAYBE); /* ◌̂  */
 }
 PICOTEST_CASE(testUcdPropertyNFKD_QC, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFKD_QC('A') == COATL_UCD_NFKD_QC_YES);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NFKD_QC(0x0958) ==
-                    COATL_UCD_NFKD_QC_NO); /* क़ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFKD_QC('A') == MINIUCD_NFKD_QC_YES);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NFKD_QC(0x0958) ==
+                    MINIUCD_NFKD_QC_NO); /* क़ */
 }
 PICOTEST_CASE(testUcdPropertyNt, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt('A') == COATL_UCD_NT_NONE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt('1') == COATL_UCD_NT_DECIMAL);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt(0xB2) ==
-                    COATL_UCD_NT_DIGIT); /* ² */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt(0x0664) ==
-                    COATL_UCD_NT_DECIMAL); /* ٤ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt(0x136F) ==
-                    COATL_UCD_NT_DIGIT); /* ፯ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Nt(0x1373) ==
-                    COATL_UCD_NT_NUMERIC); /* ፳ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt('A') == MINIUCD_NT_NONE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt('1') == MINIUCD_NT_DECIMAL);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt(0xB2) == MINIUCD_NT_DIGIT); /* ² */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt(0x0664) ==
+                    MINIUCD_NT_DECIMAL);                                 /* ٤ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt(0x136F) == MINIUCD_NT_DIGIT); /* ፯ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Nt(0x1373) ==
+                    MINIUCD_NT_NUMERIC); /* ፳ */
 }
 PICOTEST_CASE(testUcdPropertySB, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SB('\t') == COATL_UCD_SB_SP);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SB('\'') == COATL_UCD_SB_CLOSE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SB('.') == COATL_UCD_SB_ATERM);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SB('!') == COATL_UCD_SB_STERM);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SB(0x0700) ==
-                    COATL_UCD_SB_STERM); /* ܀ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SB('\t') == MINIUCD_SB_SP);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SB('\'') == MINIUCD_SB_CLOSE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SB('.') == MINIUCD_SB_ATERM);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SB('!') == MINIUCD_SB_STERM);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SB(0x0700) == MINIUCD_SB_STERM); /* ܀ */
 }
 PICOTEST_CASE(testUcdPropertyVo, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Vo('\t') == COATL_UCD_VO_ROTATED);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Vo('A') == COATL_UCD_VO_ROTATED);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Vo(0xA9) ==
-                    COATL_UCD_VO_UPRIGHT); /* © */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Vo(0x2329) ==
-                    COATL_UCD_VO_TRANSFORMED_ROTATED); /* 〈 */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Vo(0x3041) ==
-                    COATL_UCD_VO_TRANSFORMED_UPRIGHT); /* ぁ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Vo('\t') == MINIUCD_VO_ROTATED);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Vo('A') == MINIUCD_VO_ROTATED);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Vo(0xA9) == MINIUCD_VO_UPRIGHT); /* © */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Vo(0x2329) ==
+                    MINIUCD_VO_TRANSFORMED_ROTATED); /* 〈 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Vo(0x3041) ==
+                    MINIUCD_VO_TRANSFORMED_UPRIGHT); /* ぁ */
 }
 PICOTEST_CASE(testUcdPropertyWB, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB('\n') == COATL_UCD_WB_LF);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB('\f') == COATL_UCD_WB_NEWLINE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB(' ') == COATL_UCD_WB_WSEGSPACE);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB('.') == COATL_UCD_WB_MIDNUMLET);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB('@') == COATL_UCD_WB_OTHER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB('A') == COATL_UCD_WB_ALETTER);
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WB(0x3032) ==
-                    COATL_UCD_WB_KATAKANA); /* 〲 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB('\n') == MINIUCD_WB_LF);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB('\f') == MINIUCD_WB_NEWLINE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB(' ') == MINIUCD_WB_WSEGSPACE);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB('.') == MINIUCD_WB_MIDNUMLET);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB('@') == MINIUCD_WB_OTHER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB('A') == MINIUCD_WB_ALETTER);
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WB(0x3032) ==
+                    MINIUCD_WB_KATAKANA); /* 〲 */
 }
 
 PICOTEST_SUITE(testUcdBinaryProperties, testUcdPropertyAHex,
@@ -488,403 +459,402 @@ PICOTEST_SUITE(testUcdBinaryProperties, testUcdPropertyAHex,
                testUcdPropertyUpper, testUcdPropertyVS, testUcdPropertyWSpace,
                testUcdPropertyXIDC, testUcdPropertyXIDS);
 PICOTEST_CASE(testUcdPropertyAHex, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex('/'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('0'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('9'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex(';'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex('@'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('F'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex('G'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex('`'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_AHex('f'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex('g'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_AHex(0xFF11)); /* １ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex('/'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('0'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('9'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex(';'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex('@'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('F'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex('G'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex('`'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_AHex('f'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex('g'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_AHex(0xFF11)); /* １ */
 }
 PICOTEST_CASE(testUcdPropertyAlpha, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Alpha(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Alpha('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Alpha(0xA9));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Alpha(0xAA));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Alpha(0x0345)); /* ◌ͅ  */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Alpha(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Alpha('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Alpha(0xA9));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Alpha(0xAA));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Alpha(0x0345)); /* ◌ͅ  */
 }
 PICOTEST_CASE(testUcdPropertyBidi_C, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Bidi_C('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Bidi_C('A'));
     PICOTEST_VERIFY(
-        Coatl_GetUcdProperty_Bidi_C(0x061C)); /* ARABIC LETTER MARK */
+        MiniUCD_GetProperty_Bidi_C(0x061C)); /* ARABIC LETTER MARK */
 }
 PICOTEST_CASE(testUcdPropertyBidi_M, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Bidi_M('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bidi_M('('));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bidi_M(']'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Bidi_M(0x0F3D)); /* ༽ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Bidi_M('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bidi_M('('));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bidi_M(']'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Bidi_M(0x0F3D)); /* ༽ */
 }
 PICOTEST_CASE(testUcdPropertyCased, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Cased(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Cased('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Cased(0x02B4)); /* ʴ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Cased(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Cased('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Cased(0x02B4)); /* ʴ */
 }
 PICOTEST_CASE(testUcdPropertyCE, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CE('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CE(0x0958)); /* क़ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CE('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CE(0x0958)); /* क़ */
 }
 PICOTEST_CASE(testUcdPropertyCI, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CI('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CI(':'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CI(0x055F)); /* ՟ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CI('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CI(':'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CI(0x055F)); /* ՟ */
 }
 PICOTEST_CASE(testUcdPropertyComp_Ex, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Comp_Ex('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Comp_Ex(0x0341)); /* ◌́ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Comp_Ex('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Comp_Ex(0x0341)); /* ◌́ */
 }
 PICOTEST_CASE(testUcdPropertyCWCF, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWCF('!'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWCF('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWCF('a'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWCF(0xA0));   /* NO-BREAK SPACE */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWCF(0xB5));    /* µ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWCF(0x0341)); /* ◌́ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWCF(0x0345));  /* ◌ͅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWCF('!'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWCF('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWCF('a'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWCF(0xA0));   /* NO-BREAK SPACE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWCF(0xB5));    /* µ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWCF(0x0341)); /* ◌́ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWCF(0x0345));  /* ◌ͅ */
 }
 PICOTEST_CASE(testUcdPropertyCWCM, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWCM('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWCM(0xA0)); /* NO-BREAK SPACE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWCM('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWCM(0xA0)); /* NO-BREAK SPACE */
 }
 PICOTEST_CASE(testUcdPropertyCWKCF, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWKCF('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWKCF(0xA0)); /* NO-BREAK SPACE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWKCF('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWKCF(0xA0)); /* NO-BREAK SPACE */
 }
 PICOTEST_CASE(testUcdPropertyCWL, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWL(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWL('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWL('a'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWL(0x0341)); /* ◌́ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWL(0x0345)); /* ◌ͅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWL(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWL('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWL('a'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWL(0x0341)); /* ◌́ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWL(0x0345)); /* ◌ͅ */
 }
 PICOTEST_CASE(testUcdPropertyCWT, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWT(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWT('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWT('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWT(0x0133));  /* ĳ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWT(0x01C7));  /* Ǉ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWT(0x01C9));  /* ǉ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWT(0x01C8)); /* ǈ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWT(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWT('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWT('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWT(0x0133));  /* ĳ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWT(0x01C7));  /* Ǉ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWT(0x01C9));  /* ǉ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWT(0x01C8)); /* ǈ */
 }
 PICOTEST_CASE(testUcdPropertyCWU, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWU(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWU('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWU('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWU(0x0133));  /* ĳ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWU(0x01C9));  /* ǉ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_CWU(0x01C8));  /* ǈ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_CWU(0x01C7)); /* Ǉ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWU(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWU('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWU('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWU(0x0133));  /* ĳ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWU(0x01C9));  /* ǉ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_CWU(0x01C8));  /* ǈ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_CWU(0x01C7)); /* Ǉ */
 }
 PICOTEST_CASE(testUcdPropertyDash, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Dash('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dash('-'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dash(0x058A)); /* ֊ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Dash('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dash('-'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dash(0x058A)); /* ֊ */
 }
 PICOTEST_CASE(testUcdPropertyDep, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Dep('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dep(0x0149)); /* ŉ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Dep('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dep(0x0149)); /* ŉ */
 }
 PICOTEST_CASE(testUcdPropertyDI, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_DI('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_DI('-'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_DI(0xAD));   /* SOFT HYPHEN */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_DI(0x034F)); /* ◌͏ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_DI('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_DI('-'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_DI(0xAD));   /* SOFT HYPHEN */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_DI(0x034F)); /* ◌͏ */
 }
 PICOTEST_CASE(testUcdPropertyDia, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Dia('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dia('^'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Dia(0x0374)); /* ʹ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Dia('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dia('^'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Dia(0x0374)); /* ʹ */
 }
 PICOTEST_CASE(testUcdPropertyEBase, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EBase('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EBase('#'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EBase('*'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EBase(0x261D));   /* ☝ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EBase(0x1F1E6)); /* 🇦 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EBase('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EBase('#'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EBase('*'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EBase(0x261D));   /* ☝ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EBase(0x1F1E6)); /* 🇦 */
 }
 PICOTEST_CASE(testUcdPropertyEComp, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EComp('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EComp('#'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EComp('*'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EComp(0x1F1E6)); /* 🇦 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EComp('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EComp('#'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EComp('*'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EComp(0x1F1E6)); /* 🇦 */
 }
 PICOTEST_CASE(testUcdPropertyEMod, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EMod('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EMod(
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EMod('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EMod(
         0x1F3FB)); /* EMOJI MODIFIER FITZPATRICK TYPE-3 */
 }
 PICOTEST_CASE(testUcdPropertyEmoji, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Emoji('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Emoji('#'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Emoji('*'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Emoji(0x261D)); /* ☝ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Emoji('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Emoji('#'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Emoji('*'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Emoji(0x261D)); /* ☝ */
 }
 PICOTEST_CASE(testUcdPropertyEPres, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EPres('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_EPres(0x261D)); /* ☝ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_EPres(0x231B));  /* ⌛ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EPres('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_EPres(0x261D)); /* ☝ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_EPres(0x231B));  /* ⌛ */
 }
 PICOTEST_CASE(testUcdPropertyExt, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Ext('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Ext(':'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ext(0xB7));   /* · */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ext(0x02D0)); /* ː */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ext(0x0E46)); /* ๆ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Ext('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Ext(':'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ext(0xB7));   /* · */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ext(0x02D0)); /* ː */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ext(0x0E46)); /* ๆ */
 }
 PICOTEST_CASE(testUcdPropertyExtPict, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_ExtPict('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_ExtPict(0xA9));   /* © */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_ExtPict(0x203C)); /* ‼ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_ExtPict(0x2197)); /* ↗ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_ExtPict(0x231B)); /* ⌛ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_ExtPict('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_ExtPict(0xA9));   /* © */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_ExtPict(0x203C)); /* ‼ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_ExtPict(0x2197)); /* ↗ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_ExtPict(0x231B)); /* ⌛ */
 }
 PICOTEST_CASE(testUcdPropertyGr_Base, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Base('\t'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gr_Base('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Base(0xAD));   /* SOFT HYPHEN */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Base(0x0300)); /* ◌̀  */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Base('\t'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gr_Base('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Base(0xAD));   /* SOFT HYPHEN */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Base(0x0300)); /* ◌̀  */
 }
 PICOTEST_CASE(testUcdPropertyGr_Ext, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Ext('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Ext('\t'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Gr_Ext(0xAD));  /* SOFT HYPHEN */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gr_Ext(0x0300)); /* ◌̀  */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Gr_Ext(0x09BE)); /* া */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Ext('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Ext('\t'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Gr_Ext(0xAD));  /* SOFT HYPHEN */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gr_Ext(0x0300)); /* ◌̀  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Gr_Ext(0x09BE)); /* া */
 }
 PICOTEST_CASE(testUcdPropertyHex, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex('/'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('0'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('9'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex(';'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex('@'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('F'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex('G'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex('`'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex('f'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Hex('g'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Hex(0xFF11)); /* １ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex('/'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('0'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('9'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex(';'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex('@'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('F'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex('G'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex('`'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex('f'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Hex('g'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Hex(0xFF11)); /* １ */
 }
 PICOTEST_CASE(testUcdPropertyIDC, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDC(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDC('!'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDC('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDC(0xB7));   /* · */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDC(0x037A)); /* ͺ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDC(0x0387)); /* · */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDC(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDC('!'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDC('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDC(0xB7));   /* · */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDC(0x037A)); /* ͺ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDC(0x0387)); /* · */
 }
 PICOTEST_CASE(testUcdPropertyIdeo, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Ideo('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Ideo(0x3005)); /* 々 */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ideo(0x3006));  /* 〆 */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Ideo(0x3400));  /* 㐀 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Ideo('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Ideo(0x3005)); /* 々 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ideo(0x3006));  /* 〆 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Ideo(0x3400));  /* 㐀 */
 }
 PICOTEST_CASE(testUcdPropertyIDS, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDS(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDS('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDS(0x037A)); /* ͺ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDS(0x1885)); /* ◌ᢅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDS(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDS('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDS(0x037A)); /* ͺ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDS(0x1885)); /* ◌ᢅ */
 }
 PICOTEST_CASE(testUcdPropertyIDSB, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDSB(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDSB('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDSB(0x2FF0));  /* ⿰ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDSB(0x2FF2)); /* ⿲ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDSB(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDSB('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDSB(0x2FF0));  /* ⿰ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDSB(0x2FF2)); /* ⿲ */
 }
 PICOTEST_CASE(testUcdPropertyIDST, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDST(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDST('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_IDST(0x2FF0)); /* ⿰ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_IDST(0x2FF2));  /* ⿲ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDST(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDST('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_IDST(0x2FF0)); /* ⿰ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_IDST(0x2FF2));  /* ⿲ */
 }
 PICOTEST_CASE(testUcdPropertyJoin_C, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Join_C('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Join_C('A'));
     PICOTEST_VERIFY(
-        Coatl_GetUcdProperty_Join_C(0x200C)); /* ZERO WIDTH NON-JOINER */
+        MiniUCD_GetProperty_Join_C(0x200C)); /* ZERO WIDTH NON-JOINER */
 }
 PICOTEST_CASE(testUcdPropertyLOE, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_LOE('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_LOE(0x0E44));  /* ไ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_LOE(0x0E45)); /* ๅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_LOE('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_LOE(0x0E44));  /* ไ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_LOE(0x0E45)); /* ๅ */
 }
 PICOTEST_CASE(testUcdPropertyLower, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Lower(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Lower('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lower('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lower(0xAA));    /* ª */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lower(0xDF));    /* ß */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Lower(0x0182)); /* Ƃ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Lower(0x0183));  /* ƃ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Lower(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Lower('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lower('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lower(0xAA));    /* ª */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lower(0xDF));    /* ß */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Lower(0x0182)); /* Ƃ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Lower(0x0183));  /* ƃ */
 }
 PICOTEST_CASE(testUcdPropertyMath, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Math('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Math('+'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Math('='));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Math(0xB1));   /* ± */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Math(0x03D0)); /* ϐ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Math('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Math('+'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Math('='));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Math(0xB1));   /* ± */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Math(0x03D0)); /* ϐ */
 }
 PICOTEST_CASE(testUcdPropertyNChar, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_NChar('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NChar(0xFFFE));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_NChar(0xFFFF));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_NChar('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NChar(0xFFFE));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_NChar(0xFFFF));
 }
 PICOTEST_CASE(testUcdPropertyOAlpha, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OAlpha(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OAlpha('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OAlpha(0xA9));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OAlpha(0xAA));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OAlpha(0x0345)); /* ◌ͅ  */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OAlpha(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OAlpha('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OAlpha(0xA9));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OAlpha(0xAA));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OAlpha(0x0345)); /* ◌ͅ  */
 }
 PICOTEST_CASE(testUcdPropertyODI, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_ODI('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_ODI('-'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_ODI(0xAD));  /* SOFT HYPHEN */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_ODI(0x034F)); /* ◌͏ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_ODI('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_ODI('-'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_ODI(0xAD));  /* SOFT HYPHEN */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_ODI(0x034F)); /* ◌͏ */
 }
 PICOTEST_CASE(testUcdPropertyOGr_Ext, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OGr_Ext('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OGr_Ext('\t'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OGr_Ext(0xAD));   /* SOFT HYPHEN */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OGr_Ext(0x0300)); /* ◌̀  */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OGr_Ext(0x09BE));  /* া */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OGr_Ext('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OGr_Ext('\t'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OGr_Ext(0xAD));   /* SOFT HYPHEN */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OGr_Ext(0x0300)); /* ◌̀  */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OGr_Ext(0x09BE));  /* া */
 }
 PICOTEST_CASE(testUcdPropertyOIDC, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OIDC(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OIDC('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OIDC(0xB7));   /* · */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OIDC(0x0387)); /* · */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OIDC(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OIDC('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OIDC(0xB7));   /* · */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OIDC(0x0387)); /* · */
 }
 PICOTEST_CASE(testUcdPropertyOIDS, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OIDS(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OIDS('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OIDS(0x1885)); /* ◌ᢅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OIDS(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OIDS('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OIDS(0x1885)); /* ◌ᢅ */
 }
 PICOTEST_CASE(testUcdPropertyOLower, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower('a'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OLower(0xAA));    /* ª */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower(0xDF));   /* ß */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower(0x0182)); /* Ƃ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OLower(0x0183)); /* ƃ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower('a'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OLower(0xAA));    /* ª */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower(0xDF));   /* ß */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower(0x0182)); /* Ƃ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OLower(0x0183)); /* ƃ */
 }
 PICOTEST_CASE(testUcdPropertyOMath, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OMath('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OMath('+'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OMath('='));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OMath(0xB1));  /* ± */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OMath(0x03D0)); /* ϐ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OMath('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OMath('+'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OMath('='));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OMath(0xB1));  /* ± */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OMath(0x03D0)); /* ϐ */
 }
 PICOTEST_CASE(testUcdPropertyOUpper, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper('a'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper(0xAA));   /* ª */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper(0xDF));   /* ß */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_OUpper(0x0182)); /* Ƃ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_OUpper(0x2163));  /* Ⅳ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper('a'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper(0xAA));   /* ª */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper(0xDF));   /* ß */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_OUpper(0x0182)); /* Ƃ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_OUpper(0x2163));  /* Ⅳ */
 }
 PICOTEST_CASE(testUcdPropertyPat_Syn, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_Syn('!'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Pat_Syn('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_Syn(0xFE46)); /* ﹆ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_Syn('!'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Pat_Syn('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_Syn(0xFE46)); /* ﹆ */
 }
 PICOTEST_CASE(testUcdPropertyPat_WS, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_WS('\t'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_WS(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Pat_WS('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_WS(0x85));   /* NEXT LINE */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Pat_WS(0x2028)); /* LINE SEPARATOR */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_WS('\t'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_WS(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Pat_WS('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_WS(0x85));   /* NEXT LINE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Pat_WS(0x2028)); /* LINE SEPARATOR */
     PICOTEST_VERIFY(
-        !Coatl_GetUcdProperty_Pat_WS(0x3000)); /* IDEOGRAPHIC SPACE */
+        !MiniUCD_GetProperty_Pat_WS(0x3000)); /* IDEOGRAPHIC SPACE */
 }
 PICOTEST_CASE(testUcdPropertyPCM, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_PCM('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_PCM(0x0600)); /* ARABIC NUMBER SIGN */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_PCM('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_PCM(0x0600)); /* ARABIC NUMBER SIGN */
 }
 PICOTEST_CASE(testUcdPropertyQMark, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_QMark('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_QMark('"'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_QMark(0x2018)); /* ‘ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_QMark('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_QMark('"'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_QMark(0x2018)); /* ‘ */
 }
 PICOTEST_CASE(testUcdPropertyRadical, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Radical('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Radical(0x2E8E)); /* ⺎ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Radical('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Radical(0x2E8E)); /* ⺎ */
 }
 PICOTEST_CASE(testUcdPropertyRI, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_RI('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_RI(0x1F1E6)); /* 🇦 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_RI('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_RI(0x1F1E6)); /* 🇦 */
 }
 PICOTEST_CASE(testUcdPropertySD, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_SD('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_SD('I'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SD('i'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_SD(0x012F));  /* į */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_SD(0x0130)); /* İ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_SD('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_SD('I'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SD('i'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_SD(0x012F));  /* į */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_SD(0x0130)); /* İ */
 }
 PICOTEST_CASE(testUcdPropertySTerm, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_STerm('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_STerm('.'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_STerm(','));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_STerm(0x037E)); /* ; */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_STerm(0x061B)); /* ; */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_STerm(0x061E));  /* ؞ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_STerm('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_STerm('.'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_STerm(','));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_STerm(0x037E)); /* ; */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_STerm(0x061B)); /* ; */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_STerm(0x061E));  /* ؞ */
 }
 PICOTEST_CASE(testUcdPropertyTerm, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Term('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Term('.'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Term(','));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Term(0x037E)); /* ; */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Term(0x061B)); /* ; */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Term(0x061E)); /* ؞ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Term('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Term('.'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Term(','));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Term(0x037E)); /* ; */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Term(0x061B)); /* ; */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Term(0x061E)); /* ؞ */
 }
 PICOTEST_CASE(testUcdPropertyUIdeo, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_UIdeo('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_UIdeo(0x3005)); /* 々 */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_UIdeo(0x3006)); /* 〆 */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_UIdeo(0x3400));  /* 㐀 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_UIdeo('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_UIdeo(0x3005)); /* 々 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_UIdeo(0x3006)); /* 〆 */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_UIdeo(0x3400));  /* 㐀 */
 }
 PICOTEST_CASE(testUcdPropertyUpper, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Upper(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Upper('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Upper('a'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Upper(0xAA));   /* ª */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Upper(0xDF));   /* ß */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Upper(0x0182));  /* Ƃ */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_Upper(0x0183)); /* ƃ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_Upper(0x2163));  /* Ⅳ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Upper(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Upper('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Upper('a'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Upper(0xAA));   /* ª */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Upper(0xDF));   /* ß */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Upper(0x0182));  /* Ƃ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_Upper(0x0183)); /* ƃ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_Upper(0x2163));  /* Ⅳ */
 }
 PICOTEST_CASE(testUcdPropertyVS, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_VS('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_VS(0xFE00)); /* VARIATION SELECTOR-1 */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_VS('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_VS(0xFE00)); /* VARIATION SELECTOR-1 */
 }
 PICOTEST_CASE(testUcdPropertyWSpace, colibriFixture) {
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WSpace('\t'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WSpace(' '));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_WSpace('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WSpace(0x85));   /* NEXT LINE */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_WSpace(0x2028)); /* LINE SEPARATOR */
-    PICOTEST_VERIFY(
-        Coatl_GetUcdProperty_WSpace(0x3000)); /* IDEOGRAPHIC SPACE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WSpace('\t'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WSpace(' '));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_WSpace('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WSpace(0x85));   /* NEXT LINE */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WSpace(0x2028)); /* LINE SEPARATOR */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_WSpace(0x3000)); /* IDEOGRAPHIC SPACE */
 }
 PICOTEST_CASE(testUcdPropertyXIDC, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_XIDC(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_XIDC('A'));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_XIDC(0xB7));    /* · */
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_XIDC(0x037A)); /* ͺ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_XIDC(0x0387));  /* · */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_XIDC(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_XIDC('A'));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_XIDC(0xB7));    /* · */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_XIDC(0x037A)); /* ͺ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_XIDC(0x0387));  /* · */
 }
 PICOTEST_CASE(testUcdPropertyXIDS, colibriFixture) {
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_XIDS(' '));
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_XIDS('A'));
-    PICOTEST_VERIFY(!Coatl_GetUcdProperty_XIDS(0x037A)); /* ͺ */
-    PICOTEST_VERIFY(Coatl_GetUcdProperty_XIDS(0x1885));  /* ◌ᢅ */
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_XIDS(' '));
+    PICOTEST_VERIFY(MiniUCD_GetProperty_XIDS('A'));
+    PICOTEST_VERIFY(!MiniUCD_GetProperty_XIDS(0x037A)); /* ͺ */
+    PICOTEST_VERIFY(MiniUCD_GetProperty_XIDS(0x1885));  /* ◌ᢅ */
 }
 
 /* Case Mapping and Folding */

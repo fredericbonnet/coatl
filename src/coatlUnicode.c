@@ -11,6 +11,7 @@
 
 #include <limits.h>
 
+#define MiniUCD_Char Col_Char
 #define MINIUCD_IMPLEMENTATION
 #include "../miniucd/miniucd.h"
 
@@ -35,13 +36,13 @@
  * @see Coatl_CharIsTitlecase
  * @see Coatl_CharIsCased
  * @see Coatl_CharToLowercase
- * @see Coatl_GetUcdProperty_Lowercase
+ * @see MiniUCD_GetProperty_Lowercase
  */
 int
 Coatl_CharIsLowercase(
     Col_Char c) /*!< The character to check. */
 {
-    return Coatl_GetUcdProperty_Lowercase(c);
+    return MiniUCD_GetProperty_Lowercase(c);
 }
 
 /**
@@ -55,13 +56,13 @@ Coatl_CharIsLowercase(
  * @see Coatl_CharIsTitlecase
  * @see Coatl_CharIsCased
  * @see Coatl_CharToUppercase
- * @see Coatl_GetUcdProperty_Uppercase
+ * @see MiniUCD_GetProperty_Uppercase
  */
 int
 Coatl_CharIsUppercase(
     Col_Char c) /*!< The character to check. */
 {
-    return Coatl_GetUcdProperty_Uppercase(c);
+    return MiniUCD_GetProperty_Uppercase(c);
 }
 
 /**
@@ -74,13 +75,13 @@ Coatl_CharIsUppercase(
  * @see Coatl_CharIsLowercase
  * @see Coatl_CharIsUppercase
  * @see Coatl_CharIsTitlecase
- * @see Coatl_GetUcdProperty_Cased
+ * @see MiniUCD_GetProperty_Cased
  */
 int
 Coatl_CharIsCased(
     Col_Char c) /*!< The character to check. */
 {
-    return Coatl_GetUcdProperty_Cased(c);
+    return MiniUCD_GetProperty_Cased(c);
 }
 
 /**
@@ -94,14 +95,14 @@ Coatl_CharIsCased(
  * @see Coatl_CharIsUppercase
  * @see Coatl_CharIsCased
  * @see Coatl_CharToTitlecase
- * @see Coatl_GetUcdProperty_Simple_Titlecase_Mapping
+ * @see MiniUCD_GetProperty_Simple_Titlecase_Mapping
  */
 int
 Coatl_CharIsTitlecase(
     Col_Char c) /*!< The character to check. */
 {
-    return (Coatl_GetUcdProperty_Cased(c) 
-            && !Coatl_GetUcdProperty_Changes_When_Titlecased(c));
+    return (MiniUCD_GetProperty_Cased(c) 
+            && !MiniUCD_GetProperty_Changes_When_Titlecased(c));
 }
 
 /**
@@ -317,13 +318,13 @@ TransformRope(
  * @see Coatl_CharToUppercase
  * @see Coatl_CharToTitlecase
  * @see Coatl_CharIsLowercase
- * @see Coatl_GetUcdProperty_Simple_Lowercase_Mapping
+ * @see MiniUCD_GetProperty_Simple_Lowercase_Mapping
  */
 Col_Char
 Coatl_CharToLowercase(
     Col_Char c) /*!< The character to map. */
 {
-    return Coatl_GetUcdProperty_Simple_Lowercase_Mapping(c);
+    return MiniUCD_GetProperty_Simple_Lowercase_Mapping(c);
 }
 
 /**
@@ -336,13 +337,13 @@ Coatl_CharToLowercase(
  * @see Coatl_CharToLowercase
  * @see Coatl_CharToTitlecase
  * @see Coatl_CharIsUppercase
- * @see Coatl_GetUcdProperty_Simple_Uppercase_Mapping
+ * @see MiniUCD_GetProperty_Simple_Uppercase_Mapping
  */
 Col_Char
 Coatl_CharToUppercase(
     Col_Char c) /*!< The character to map. */
 {
-    return Coatl_GetUcdProperty_Simple_Uppercase_Mapping(c);
+    return MiniUCD_GetProperty_Simple_Uppercase_Mapping(c);
 }
 
 /**
@@ -355,13 +356,13 @@ Coatl_CharToUppercase(
  * @see Coatl_CharToLowercase
  * @see Coatl_CharToUppercase
  * @see Coatl_CharIsTitlecase
- * @see Coatl_GetUcdProperty_Simple_Titlecase_Mapping
+ * @see MiniUCD_GetProperty_Simple_Titlecase_Mapping
  */
 Col_Char
 Coatl_CharToTitlecase(
     Col_Char c) /*!< The character to map. */
 {
-    return Coatl_GetUcdProperty_Simple_Titlecase_Mapping(c);
+    return MiniUCD_GetProperty_Simple_Titlecase_Mapping(c);
 }
 
 
@@ -372,13 +373,13 @@ Coatl_CharToTitlecase(
  *
  * @return The mapped character.
  *
- * @see Coatl_GetUcdProperty_Simple_Case_Folding
+ * @see MiniUCD_GetProperty_Simple_Case_Folding
  */
 Col_Char
 Coatl_CharToCaseFolded(
     Col_Char c) /*!< The character to map. */
 {
-    return Coatl_GetUcdProperty_Simple_Case_Folding(c);
+    return MiniUCD_GetProperty_Simple_Case_Folding(c);
 }
 
 /**
@@ -394,16 +395,16 @@ Coatl_CharToCaseFolded(
  *
  * @return The transformed rope.
  *
- * @see Coatl_GetUcdProperty_Lc
- * @see Coatl_GetUcdProperty_Slc
+ * @see MiniUCD_GetProperty_Lc
+ * @see MiniUCD_GetProperty_Slc
  */
 Col_Word
 Coatl_RopeToLowercase(
     Col_Word r, /*!< The rope to transform. */
     int full)   /*!< Whether to use full or simple mode. */
 {
-    return full ? TransformRope(r, Coatl_GetUcdProperty_Lc)
-            : MapRope(r, Coatl_GetUcdProperty_Slc);
+    return full ? TransformRope(r, MiniUCD_GetProperty_Lc)
+            : MapRope(r, MiniUCD_GetProperty_Slc);
 }
 
 /**
@@ -419,16 +420,16 @@ Coatl_RopeToLowercase(
  *
  * @return The transformed rope.
  *
- * @see Coatl_GetUcdProperty_Uc
- * @see Coatl_GetUcdProperty_Suc
+ * @see MiniUCD_GetProperty_Uc
+ * @see MiniUCD_GetProperty_Suc
  */
 Col_Word
 Coatl_RopeToUppercase(
     Col_Word r, /*!< The rope to transform. */
     int full)   /*!< Whether to use full or simple mode. */
 {
-    return full ? TransformRope(r, Coatl_GetUcdProperty_Uc)
-            : MapRope(r, Coatl_GetUcdProperty_Suc);
+    return full ? TransformRope(r, MiniUCD_GetProperty_Uc)
+            : MapRope(r, MiniUCD_GetProperty_Suc);
 }
 
 /**
@@ -444,16 +445,16 @@ Coatl_RopeToUppercase(
  *
  * @return The transformed rope.
  *
- * @see Coatl_GetUcdProperty_Cf
- * @see Coatl_GetUcdProperty_Scf
+ * @see MiniUCD_GetProperty_Cf
+ * @see MiniUCD_GetProperty_Scf
  */
 Col_Word
 Coatl_RopeToCaseFolded(
     Col_Word r, /*!< The rope to transform. */
     int full)   /*!< Whether to use full or simple mode. */
 {
-    return full ? TransformRope(r, Coatl_GetUcdProperty_Cf)
-            : MapRope(r, Coatl_GetUcdProperty_Scf);
+    return full ? TransformRope(r, MiniUCD_GetProperty_Cf)
+            : MapRope(r, MiniUCD_GetProperty_Scf);
 }
 
 /* End of Unicode Case Transform */

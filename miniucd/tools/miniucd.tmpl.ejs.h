@@ -1,19 +1,27 @@
 /**
- * @file coatlUcdProperties.h
+ * @file miniucd.h
  *
- * This header file describes Unicode character properties and values.
- *
- * It is automatically generated from the Unicode Character Database (UCD) using
- * the file `coatlUcd.tcl`; Do not modify.
+ * This file is a single-header implementation of the Unicode Character Database
+ * (UCD) version <%- version %>. 
+ * 
+ * It is automatically generated from the UCD source files using the script
+ * `ucdGenerate.js`; Do not modify.
  */
 
-#ifndef _COATL_UCDPROPERTIES
-#define _COATL_UCDPROPERTIES
+#ifndef _MINIUCD
+#define _MINIUCD
+
+#ifndef MiniUCD_Char
+#  define MiniUCD_Char uint32_t
+#endif
+#ifndef MINIUCD_DEF
+#  define MINIUCD_DEF
+#endif
 
 
 /*
 ===========================================================================*//*!
-\weakgroup ucd Unicode Character Database
+\defgroup ucd Unicode Character Database
 \{*//*==========================================================================
 */
 
@@ -28,7 +36,7 @@
  *
  * Names are automatically generated from the UCD file `PropertyAliases.txt`.
  */
-typedef enum Coatl_UcdProperty {<%
+typedef enum MiniUCD_Property {<%
   // Generate comments & code.
 
   let number = 0;
@@ -41,7 +49,7 @@ typedef enum Coatl_UcdProperty {<%
     const aliases = propertyAliases[property];
 %>
     /** <%- aliases.map(alias => `'**${alias}**'`).join(", ") %> */
-    COATL_UCD_<%- PROPERTY %>=<%- number %>,
+    MINIUCD_<%- PROPERTY %>=<%- number %>,
 <%
     const ALIASES = [];
     for (const alias of aliases) {
@@ -49,19 +57,19 @@ typedef enum Coatl_UcdProperty {<%
       if (ALIASES.includes(ALIAS)) continue;
       ALIASES.push(ALIAS);
       if (ALIAS === PROPERTY) continue;
-%>        /** Alias for #COATL_UCD_<%- PROPERTY %> */
-        COATL_UCD_<%- ALIAS %>=COATL_UCD_<%- PROPERTY %>,
+%>        /** Alias for #MINIUCD_<%- PROPERTY %> */
+        MINIUCD_<%- ALIAS %>=MINIUCD_<%- PROPERTY %>,
 <%
     }
   }
-%>} Coatl_UcdProperty;
+%>} MiniUCD_Property;
 
 /**
  * Number of Unicode character properties.
  *
- * @see Coatl_UcdProperty
+ * @see MiniUCD_Property
  */
-#define COATL_UCD_NBPROPERTIES  <%- number %>
+#define MINIUCD_NBPROPERTIES  <%- number %>
 
 <%
   // Generate comments & code.
@@ -71,16 +79,16 @@ typedef enum Coatl_UcdProperty {<%
 
     const Property = capitalize(property);
     const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 9 - property.length));
+    const padding = " ".repeat(Math.max(0, 10 - property.length));
 %>/**
  * Values for Unicode character property '**<%- property %>**'.
  *
  * Names are automatically generated from the UCD file 
  * `PropertyValueAliases.txt`.
  *
- * @see COATL_UCD_<%- PROPERTY %>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-typedef enum Coatl_Ucd_<%- Property %> {<%
+typedef enum MiniUCD_<%- Property %> {<%
     let number = 0;
     for (const valueAliases of info.values) {
       number++;
@@ -97,51 +105,28 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
       const VALUE = ALIASES[0] || "";
 %>
     /** <%- aliases.map(alias => `'**${alias}**'`).join(", ") %> */ 
-    COATL_UCD_<%- PROPERTY %>_<%- VALUE %>=<%- number %>,
+    MINIUCD_<%- PROPERTY %>_<%- VALUE %>=<%- number %>,
 <%
       for (const ALIAS of ALIASES) {
         if (ALIAS === VALUE) continue;
-%>        /** Alias for #COATL_UCD_<%- PROPERTY %>_<%- VALUE %> */
-        COATL_UCD_<%- PROPERTY %>_<%- ALIAS %>=COATL_UCD_<%- PROPERTY %>_<%- VALUE %>,
+%>        /** Alias for #MINIUCD_<%- PROPERTY %>_<%- VALUE %> */
+        MINIUCD_<%- PROPERTY %>_<%- ALIAS %>=MINIUCD_<%- PROPERTY %>_<%- VALUE %>,
 <%
       }
     }
-%>} Coatl_Ucd_<%- Property %>;
+%>} MiniUCD_<%- Property %>;
 
 /**
  * Number of values for Unicode character property '*<%- property %>*'.
  *
- * @see Coatl_Ucd_<%- Property %>
+ * @see MiniUCD_<%- Property %>
  */
-#define COATL_UCD_<%- PROPERTY %>_NBVALUES<%- padding %> <%- number %>
+#define MINIUCD_<%- PROPERTY %>_NBVALUES<%- padding %> <%- number %>
 
 <%
   }
 %>/* End of UCD Properties *//*!\}*/
 
-/* End of Unicode Character Database *//*!\}*/
-
-#endif /* _COATL_UCDPROPERTIES */
-
-/**
- * @file coatlUcd.h
- *
- * This file defines Unicode character property accessors.
- *
- * It is automatically generated from the Unicode Character Database (UCD) using
- * the file `coatlUcd.tcl`; Do not modify.
- */
-
-#ifndef _COATL_UCD
-#define _COATL_UCD
-
-
-/*
-===========================================================================*//*!
-\defgroup ucd Unicode Character Database
-\ingroup unicode
-\{*//*==========================================================================
-*/
 
 /***************************************************************************//*!
  * \name UCD Property Accessors 
@@ -156,37 +141,38 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
     if (["deprecated", "name"].includes(info.type)) continue;
 
     const Property = capitalize(property);
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
 
     switch (info.type) {
       case "boolean":
-%>EXTERN int              Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
+%>MINIUCD_DEF int                 MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c);
 <%      
         break;
 
-      case "enum":
-%>EXTERN Coatl_Ucd_<%-Property%><%-padding%> Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
+      case "enum": {
+        const padding = " ".repeat(Math.max(0, 7 - property.length));
+%>MINIUCD_DEF MiniUCD_<%- Property %><%- padding %> MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c);
 <%      
         break;
+      }
 
       case "cp":
-%>EXTERN Col_Char         Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
+%>MINIUCD_DEF MiniUCD_Char    MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c);
 <%      
         break;
 
       case "numeric":
-%>EXTERN const char *     Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
+%>MINIUCD_DEF const char *    MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c);
 <%      
         break;
 
       case "string":
-%>EXTERN const char *     Coatl_GetUcdProperty_<%-Property%>(Col_Char c);
+%>MINIUCD_DEF const char *    MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c);
 <%      
         break;
 
       case "mcp":
-%>EXTERN const int *      Coatl_GetUcdProperty_<%-Property%>(Col_Char c,
-                            size_t *lengthPtr);
+%>MINIUCD_DEF const int *     MiniUCD_GetProperty_<%- Property %>(MiniUCD_Char c,
+                                size_t *lengthPtr);
 <%      
         break;
 
@@ -195,8 +181,8 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
 
         const nbValues = properties[elementProperty].values.length;
         const valueType = nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
-%>EXTERN const unsigned <%-valueType%> * Coatl_GetUcdProperty_<%-Property%>(
-                            Col_Char c,size_t *lengthPtr);
+%>MINIUCD_DEF const unsigned <%- valueType %> * MiniUCD_GetProperty_<%- Property %>(
+                            MiniUCD_Char c,size_t *lengthPtr);
 <%      
         break;
       }
@@ -221,8 +207,8 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
       const ALIAS = alias.toUpperCase();
 %>
 /**
- * Get value of UCD property '**<%-alias%>**' for given codepoint.
- * Alias for property UCD property accessor '**<%-Property%>**'
+ * Get value of UCD property '**<%- alias %>**' for given codepoint.
+ * Alias for property UCD property accessor '**<%- Property %>**'
  *
  * @param c Codepoint to get UCD property value for.
  *<%
@@ -232,9 +218,9 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
 %>
  * @param[out] lengthPtr    Value list length.
  *
- * @return Beginning of value list for UCD property '**<%-property%>**'. 
+ * @return Beginning of value list for UCD property '**<%- property %>**'. 
  *
- * Entries can be safely cast to <Coatl_Ucd_<%-ElementProperty%>>.
+ * Entries can be safely cast to <MiniUCD_<%- ElementProperty %>>.
 <%
           break;
         }
@@ -243,33 +229,33 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
 %>
  * @param[out] lengthPtr    Value list length.
  *
- * @return Beginning of value list for UCD property '**<%-property%>**'. 
+ * @return Beginning of value list for UCD property '**<%- property %>**'. 
 <%
           break;
 
         default:
 %>
- * @return Value of UCD property '**<%-alias%>**'.
+ * @return Value of UCD property '**<%- alias %>**'.
 <%
       }
 %> *
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_GetUcdProperty_<%-Property%>
- * @see COATL_UCD_<%-ALIAS%>
+ * @see MINIUCD_<%- PROPERTY %>
+ * @see MiniUCD_GetProperty_<%- Property %>
+ * @see MINIUCD_<%- ALIAS %>
  */<%
       switch (info.type) {
         case "enumList":
         case "mcp":
 %>
-#define Coatl_GetUcdProperty_<%-Alias%>(c, lengthPtr) \
-    Coatl_GetUcdProperty_<%-Property%>((c), (lengthPtr))
+#define MiniUCD_GetProperty_<%- Alias %>(c, lengthPtr) \
+    MiniUCD_GetProperty_<%- Property %>((c), (lengthPtr))
 <%
           break;
 
         default:
 %>
-#define Coatl_GetUcdProperty_<%-Alias%>(c) \
-    Coatl_GetUcdProperty_<%-Property%>(c)
+#define MiniUCD_GetProperty_<%- Alias %>(c) \
+    MiniUCD_GetProperty_<%- Property %>(c)
 <%
       }
     }
@@ -277,23 +263,8 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
 %>
 /* End of UCD Property Accessors *//*!\}*/
 
-/* End of Unicode Character Database *//*!\}*/
-
-#endif /* _COATL_UCD */
-
 
 #ifdef MINIUCD_IMPLEMENTATION
-/**
- * @file coatlUcd.c
- *
- * This file implements Unicode character property data and accessors.
- *
- * It is automatically generated from the Unicode Character Database (UCD) using
- * the file `coatlUcd.tcl`; Do not modify.
- */
-
-#include "../include/coatl.h"
-
 #include <limits.h>
 
 /*
@@ -301,17 +272,10 @@ typedef enum Coatl_Ucd_<%- Property %> {<%
  */
 
 /*! \cond IGNORE */
-static int              GetRange(Col_Char c, const Col_Char *ranges,
-                            int nbRanges);
+static int              miniucdGetRange(MiniUCD_Char c, 
+                            const MiniUCD_Char *ranges, int nbRanges);
 /*! \endcond *//* IGNORE */
 
-
-/*
-===========================================================================*//*!
-\defgroup ucd Unicode Character Database
-\ingroup unicode
-\{*//*==========================================================================
-*/
 
 /*
 ===========================================================================*//*!
@@ -371,7 +335,7 @@ UCD weighs around 15MB, and the grouped XML version around 40MB.
 
     const Property = capitalize(property);
     const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
+    const padding = " ".repeat(Math.max(0, 10 - property.length));
 
     //
     // Range array
@@ -380,32 +344,34 @@ UCD weighs around 15MB, and the grouped XML version around 40MB.
     const ranges = Object.keys(rangeValues).filter((cp) => parseInt(cp) !== 0);
     const nbRanges = ranges.length + 1;
 %>/**
- * Codepoint ranges of values for UCD property '**<%-property%>**'.
+ * Codepoint ranges of values for UCD property '**<%- property %>**'.
  *
  * Automatically generated from the UCD.
  *<%
     if (info.type === "boolean") {
 %>
- * @see UCD_VALUE_0_<%-PROPERTY%>
+ * @see UCD_VALUE_0_<%- PROPERTY %>
 <%
     } else {
 %>
- * @see ucdValues_<%-property%>
+ * @see ucdValues_<%- property %>
 <%
     }
-%> * @see COATL_UCD_<%-PROPERTY%>
+%> * @see MINIUCD_<%- PROPERTY %>
  */
-static const Col_Char ucdRanges_<%-property%>[] = {<%-formatArrayValues(ranges)%>};
+static const MiniUCD_Char ucdRanges_<%- property %>[] = {<%-
+  formatArrayValues(ranges)
+%>};
 
 /**
- * Number of ranges of values for UCD property '**<%-property%>**'.
+ * Number of ranges of values for UCD property '**<%- property %>**'.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdRanges_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see ucdRanges_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-#define UCD_NBRANGES_<%-PROPERTY%><%-padding%> <%-nbRanges%>
+#define UCD_NBRANGES_<%- PROPERTY %><%- padding %> <%- nbRanges %>
 
 <%
     //
@@ -419,17 +385,17 @@ static const Col_Char ucdRanges_<%-property%>[] = {<%-formatArrayValues(ranges)%
         const rawValue = rangeValues["0x0000"] || 0;
         const value0 = rawValue === "Y" || rawValue === 1 ? 1 : 0;
 %>/**
- * Value of first range for UCD property '**<%-property%>**'.
+ * Value of first range for UCD property '**<%- property %>**'.
  *
  * This property is boolean, so storing the first value is sufficient as
  * consecutive ranges have alternating values.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdRanges_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see ucdRanges_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-#define UCD_VALUE_0_<%-PROPERTY%><%-padding%>  <%-value0%>
+#define UCD_VALUE_0_<%- PROPERTY %><%- padding %>  <%- value0 %>
 <%
         break;
       }
@@ -438,18 +404,20 @@ static const Col_Char ucdRanges_<%-property%>[] = {<%-formatArrayValues(ranges)%
         // Enumerated values.
         const values = Object.values(rangeValues);
         const enumValues = values.map(value => 
-          `COATL_UCD_${PROPERTY}_${toConstant(value)}`
+          `MINIUCD_${PROPERTY}_${toConstant(value)}`
         );
 %>/**
- * Per-range values for UCD property '**<%-property%>**'.
+ * Per-range values for UCD property '**<%- property %>**'.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdRanges_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_Ucd_<%-Property%>
+ * @see ucdRanges_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
+ * @see MiniUCD_<%- Property %>
  */
-static const Coatl_Ucd_<%-Property%> ucdValues_<%-property%>[] = {<%-formatArrayValues(enumValues, 4)%>};
+static const MiniUCD_<%- Property %> ucdValues_<%- property %>[] = {<%-
+  formatArrayValues(enumValues, 4)
+%>};
 <%
         break;
       }
@@ -458,17 +426,19 @@ static const Coatl_Ucd_<%-Property%> ucdValues_<%-property%>[] = {<%-formatArray
         // Codepoint offset values.
         const values = Object.values(rangeValues);
 %>/**
- * Per-range values for UCD property '**<%-property%>**'.
+ * Per-range values for UCD property '**<%- property %>**'.
  *
  * This property is single-codepoint, stored as offsets from the codepoint
  * value so as to build large ranges of identical values.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdRanges_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see ucdRanges_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-static const Col_Char ucdValues_<%-property%>[] = {<%-formatArrayValues(values, 16)%>};
+static const MiniUCD_Char ucdValues_<%- property %>[] = {<%-
+  formatArrayValues(values, 16)
+%>};
 <%
         break;
       }
@@ -488,37 +458,41 @@ static const Col_Char ucdValues_<%-property%>[] = {<%-formatArrayValues(values, 
             ? "short"
             : "int";
 %>/**
- * Per-range atom indices for UCD property '**<%-property%>**'.
+ * Per-range atom indices for UCD property '**<%- property %>**'.
  *
  * This array stores the index of the value in the atom array for each range. 
- * Atoms are stored in the separate array #ucdAtoms_<%-property%>.
+ * Atoms are stored in the separate array #ucdAtoms_<%- property %>.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdRanges_<%-property%>
- * @see ucdAtoms_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see ucdRanges_<%- property %>
+ * @see ucdAtoms_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-static const unsigned <%-valueType%> ucdValues_<%-property%>[] = {<%-formatArrayValues(indices, 16)%>};
+static const unsigned <%- valueType %> ucdValues_<%- property %>[] = {<%-
+  formatArrayValues(indices, 16)
+%>};
 
 /**
- * Atoms for UCD property '**<%-property%>**'.
+ * Atoms for UCD property '**<%- property %>**'.
  *
  * Automatically generated from the UCD.
  *
- * @see ucdValues_<%-property%>
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see ucdValues_<%- property %>
+ * @see MINIUCD_<%- PROPERTY %>
 <%
         switch (info.type) {
           case "numeric":
           case "string":
             // Strings.
 %> */
-static const char * const ucdAtoms_<%-property%>[] = {<%-formatArrayValues(
-  uniqueValues.map(
-    atom => 
-    `"${atom.replace(/[\\"]/g, "\$&")}"`
-  ), 8)
+static const char * const ucdAtoms_<%- property %>[] = {<%-
+  formatArrayValues(
+    uniqueValues.map(
+      atom => 
+      `"${atom.replace(/[\\"]/g, "\$&")}"`
+    ),
+  8)
 %>};
 <%      
             break;
@@ -543,7 +517,9 @@ static const char * const ucdAtoms_<%-property%>[] = {<%-formatArrayValues(
               atoms.push(0);
             }
 %> */
-static const int ucdAtoms_<%-property%>[] = {<%-formatArrayValues(atoms, 16)%>};
+static const int ucdAtoms_<%- property %>[] = {<%-
+  formatArrayValues(atoms, 16)
+%>};
 <%
             break;
           }
@@ -568,13 +544,15 @@ static const int ucdAtoms_<%-property%>[] = {<%-formatArrayValues(atoms, 16)%>};
               // Terminator.
               atoms.push(0);
             }
-%> * @see Coatl_Ucd_<%-ElementProperty%>
+%> * @see MiniUCD_<%- ElementProperty %>
  */
-static const unsigned <%-valueType%> ucdAtoms_<%-property%>[] = {<%-formatArrayValues(
-  atoms.map(
-    atom =>
-    atom === 0 ? 0 : `COATL_UCD_${ELEMENT_PROPERTY}_${toConstant(atom)}`
-  ), 4)
+static const unsigned <%- valueType %> ucdAtoms_<%- property %>[] = {<%-
+  formatArrayValues(
+    atoms.map(
+      atom =>
+      atom === 0 ? 0 : `MINIUCD_${ELEMENT_PROPERTY}_${toConstant(atom)}`
+    ),
+  4)
 %>};
 <%      
             break;
@@ -602,11 +580,11 @@ static const unsigned <%-valueType%> ucdAtoms_<%-property%>[] = {<%-formatArrayV
  *
  * @return Range index.*/
 static int
-GetRange(
-    Col_Char c,             /*!< Codepoint to lookup. */
-    const Col_Char *ranges, /*!< Array of ranges boundaries. First one is
-                                 omitted (first codepoint is always zero). */
-    int nbRanges)           /*!< Number of ranges. */
+miniucdGetRange(
+    MiniUCD_Char c,             /*!< Codepoint to lookup. */
+    const MiniUCD_Char *ranges, /*!< Array of ranges boundaries. First one is
+                                     omitted (first codepoint is always zero).*/
+    int nbRanges)               /*!< Number of ranges. */
 {
     int min, max;
     if (c < ranges[0] || nbRanges < 2) return 0;
@@ -630,108 +608,107 @@ GetRange(
 
     const Property = capitalize(property);
     const PROPERTY = property.toUpperCase();
-    const padding = " ".repeat(Math.max(0, 6 - property.length));
 %>
 /**
- * Get value of UCD property '**<%-property%>**' for given codepoint.
+ * Get value of UCD property '**<%- property %>**' for given codepoint.
  *<%
     switch (info.type) {
       case "boolean":
 %>
- * @return Value of UCD property '**<%-property%>**'.
+ * @return Value of UCD property '**<%- property %>**'.
  *
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see MINIUCD_<%- PROPERTY %>
  */
 int
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c) /*!< Codepoint to get UCD property value for. */
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c) /*!< Codepoint to get UCD property value for. */
 {
-    return (GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)%2)
-        ? !UCD_VALUE_0_<%-PROPERTY%>
-        : UCD_VALUE_0_<%-PROPERTY%>;
+    return (miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)%2)
+        ? !UCD_VALUE_0_<%- PROPERTY %>
+        : UCD_VALUE_0_<%- PROPERTY %>;
 }
 <%
         break;
 
       case "enum":
 %>
- * @return Value of UCD property '**<%-property%>**'.
+ * @return Value of UCD property '**<%- property %>**'.
  *
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_Ucd_<%-Property%>
+ * @see MINIUCD_<%- PROPERTY %>
+ * @see MiniUCD_<%- Property %>
  */
-Coatl_Ucd_<%-Property%>
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c) /*!< Codepoint to get UCD property value for. */
+MiniUCD_<%- Property %>
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c) /*!< Codepoint to get UCD property value for. */
 {
-    return ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)];
+    return ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)];
 }
 <%
         break;
 
       case "cp":
 %>
- * @return Value of UCD property '**<%-property%>**'.
+ * @return Value of UCD property '**<%- property %>**'.
  *
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see MINIUCD_<%- PROPERTY %>
  */
-Col_Char
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c) /*!< Codepoint to get UCD property value for. */
+MiniUCD_Char
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c) /*!< Codepoint to get UCD property value for. */
 {
-    return c+ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)];
+    return c+ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)];
 }
 <%
         break;
 
       case "numeric":
 %>
- * @return Value of UCD property '**<%-property%>**'.
+ * @return Value of UCD property '**<%- property %>**'.
  *
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see MINIUCD_<%- PROPERTY %>
  */
 const char *
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c) /*!< Codepoint to get UCD property value for. */
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c) /*!< Codepoint to get UCD property value for. */
 {
-    return ucdAtoms_<%-property%>[ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)]];
+    return ucdAtoms_<%- property %>[ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)]];
 }
 <%
         break;
 
       case "string":
 %>
- * @return Value of UCD property '**<%-property%>**'.
+ * @return Value of UCD property '**<%- property %>**'.
  *
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see MINIUCD_<%- PROPERTY %>
  */
 const char *
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c) /*!< Codepoint to get UCD property value for. */
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c) /*!< Codepoint to get UCD property value for. */
 {
-    return ucdAtoms_<%-property%>[ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)]];
+    return ucdAtoms_<%- property %>[ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)]];
 }
 <%
         break;
 
       case "mcp":
 %>
- * @return Beginning of value list for UCD property '**<%-property%>**'.
+ * @return Beginning of value list for UCD property '**<%- property %>**'.
  *
  * If list length is 1, the first entry gives the offset from the input
  * codepoint to get the actual single-value codepoint. Else, list entries give
- * codepoint values that can be safely cast to Col_Char.
+ * codepoint values that can be safely cast to MiniUCD_Char.
  *
- * @see COATL_UCD_<%-PROPERTY%>
+ * @see MINIUCD_<%- PROPERTY %>
  */
 const int *
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c, /*!< Codepoint to get UCD property value for. */
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c, /*!< Codepoint to get UCD property value for. */
 
     /*! [out] Value list length. */
     size_t *lengthPtr)
 {
-    const int *first = ucdAtoms_<%-property%> + ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)],
+    const int *first = ucdAtoms_<%- property %> + ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)],
         *last = first;
     while (*last != 0) last++;
     *lengthPtr = last-first;
@@ -746,22 +723,22 @@ Coatl_GetUcdProperty_<%-Property%>(
         const nbValues = properties[elementProperty]?.values?.length || 0;
         const valueType = nbValues < 256 ? "char" : nbValues < 65536 ? "short" : "int";
 %>
- * @return Beginning of value list for UCD property '**<%-property%>**'.
+ * @return Beginning of value list for UCD property '**<%- property %>**'.
  *
- * Entries can be safely cast to #Coatl_Ucd_<%-ElementProperty%>.
+ * Entries can be safely cast to #MiniUCD_<%- ElementProperty %>.
  *
- * @see COATL_UCD_<%-PROPERTY%>
- * @see Coatl_Ucd_<%-ElementProperty%>
+ * @see MINIUCD_<%- PROPERTY %>
+ * @see MiniUCD_<%- ElementProperty %>
  */
-const unsigned <%-valueType%> *
-Coatl_GetUcdProperty_<%-Property%>(
-    Col_Char c, /*!< Codepoint to get UCD property value for. */
+const unsigned <%- valueType %> *
+MiniUCD_GetProperty_<%- Property %>(
+    MiniUCD_Char c, /*!< Codepoint to get UCD property value for. */
 
     /*! [out] Value list length. */
     size_t *lengthPtr)
 {
-    const unsigned <%-valueType%>
-        *first = ucdAtoms_<%-property%> + ucdValues_<%-property%>[GetRange(c, ucdRanges_<%-property%>, UCD_NBRANGES_<%-PROPERTY%>)],
+    const unsigned <%- valueType %>
+        *first = ucdAtoms_<%- property %> + ucdValues_<%- property %>[miniucdGetRange(c, ucdRanges_<%- property %>, UCD_NBRANGES_<%- PROPERTY %>)],
         *last = first;
     while (*last != 0) last++;
     *lengthPtr = last-first;
@@ -777,3 +754,5 @@ Coatl_GetUcdProperty_<%-Property%>(
 /* End of Unicode Character Database *//*!\}*/
 
 #endif /* MINIUCD_IMPLEMENTATION */
+
+#endif /* _MINIUCD */

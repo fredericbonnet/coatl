@@ -252,6 +252,7 @@ function main() {
   console.log("Generating UCD header...");
   const miniucdTemplate = readFileSync("./miniucd.tmpl.ejs.h").toString();
   const miniucdContent = ejs.render(miniucdTemplate, {
+    version,
     properties,
     propertyAliases,
     propertyValues,
